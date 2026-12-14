@@ -1,0 +1,2 @@
+config SHIELD_REMAPPR_TKL87
+	def_bool $(shields_list_contains,remappr_tkl87)

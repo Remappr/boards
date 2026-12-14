@@ -1,0 +1,75 @@
+{
+  "board": {
+    "controller": "nucleo_u5a5zj_q",
+    "matrix": {
+      "cols": [
+        "PF15",
+        "PE13"
+      ],
+      "diode": "row2col",
+      "rows": [
+        "PE11"
+      ]
+    },
+    "nodeBus": [
+      {
+        "currentSpeed": 1000000,
+        "direction": "downstream",
+        "dmas": "<&gpdma1 2 27 STM32_DMA_PERIPH_TX>, <&gpdma1 3 26 STM32_DMA_PERIPH_RX>",
+        "label": "dn",
+        "pinctrl": [
+          "&usart2_tx_pd5",
+          "&usart2_rx_pd6"
+        ],
+        "uart": "usart2"
+      }
+    ],
+    "radioLink": {
+      "cs": "PD14",
+      "dataReady": "PD15",
+      "reset": "PF12",
+      "spi": "spi1"
+    }
+  },
+  "keyboard": {
+    "id": "remappr_split_u5",
+    "keys": [
+      {
+        "matrix": [
+          0,
+          0
+        ],
+        "x": 0,
+        "y": 0
+      },
+      {
+        "matrix": [
+          0,
+          1
+        ],
+        "x": 1,
+        "y": 0
+      }
+    ],
+    "name": "Split U5"
+  },
+  "kind": "remappr.keymap",
+  "layers": [
+    {
+      "bindings": [
+        "A",
+        "B"
+      ],
+      "name": "base"
+    }
+  ],
+  "meta": {
+    "name": "Split U5",
+    "target": "zmk"
+  },
+  "node": {
+    "personality": "keyboard",
+    "role": "coordinator"
+  },
+  "schemaVersion": 1
+}

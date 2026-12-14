@@ -149,6 +149,15 @@ def main():
     except ValueError:
         dev_id = path.parent.name
     slug = dev_id.strip("_").replace("/", "_").replace("-", "_").lstrip("_")
+    if _lib.is_config(doc):
+        # board-gen resolves a config; its output is the explanation.
+        shield = doc["keyboard"]["id"]
+        c = _lib.config_controller(doc, cat)
+        print(f"{doc['meta']['name']}  ({dev_id}, board-gen config)")
+        row("controller", f"{c['id']} — {c['name']}" if isinstance(c, dict) else (c or "custom board"))
+        row("shield", f"generated/boards/shields/{shield}/")
+        row("build", f"generated/{shield}.build.json")
+        return 0
     rep, views = _lib.lint_device(path, doc, cat)
     print(f"{doc['name']}  ({dev_id}, {doc['personality']})")
     imgs = dict(_lib.device_images(doc))

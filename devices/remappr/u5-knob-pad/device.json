@@ -1,0 +1,104 @@
+{
+  "board": {
+    "controller": "nucleo_u5a5zj_q",
+    "encoders": [
+      {
+        "a": "PA0",
+        "b": "PA1",
+        "steps": 4
+      }
+    ],
+    "matrix": {
+      "cols": [
+        "PF15",
+        "PE13",
+        "PF14"
+      ],
+      "diode": "row2col",
+      "rows": [
+        "PE11",
+        "PE9"
+      ]
+    },
+    "maxLayers": 6,
+    "reservedPins": [
+      {
+        "pin": "PA9",
+        "use": "console UART TX"
+      },
+      {
+        "pin": "PA10",
+        "use": "console UART RX"
+      }
+    ]
+  },
+  "keyboard": {
+    "id": "remappr_u5_knob_pad",
+    "keys": [
+      {
+        "matrix": [
+          0,
+          0
+        ],
+        "x": 0,
+        "y": 0
+      },
+      {
+        "matrix": [
+          0,
+          1
+        ],
+        "x": 1,
+        "y": 0
+      },
+      {
+        "element": "encoder",
+        "matrix": [
+          0,
+          2
+        ],
+        "x": 2.25,
+        "y": 0
+      },
+      {
+        "matrix": [
+          1,
+          0
+        ],
+        "w": 2,
+        "x": 0,
+        "y": 1
+      },
+      {
+        "matrix": [
+          1,
+          1
+        ],
+        "r": -15,
+        "rx": 3,
+        "ry": 1,
+        "x": 3,
+        "y": 1
+      }
+    ],
+    "name": "U5 Knob Pad"
+  },
+  "kind": "remappr.keymap",
+  "layers": [
+    {
+      "bindings": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "name": "base"
+    }
+  ],
+  "meta": {
+    "name": "U5 Knob Pad",
+    "target": "zmk"
+  },
+  "schemaVersion": 1
+}

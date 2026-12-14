@@ -1,0 +1,2 @@
+config SHIELD_REMAPPR_PROTO_MATRIX_NRF54LM20DK
+	def_bool $(shields_list_contains,remappr_proto_matrix_nrf54lm20dk)

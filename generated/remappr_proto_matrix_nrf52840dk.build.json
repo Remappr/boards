@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "images": [
+    {
+      "name": "main",
+      "app": "app/remappr",
+      "board": "nrf52840dk/nrf52840",
+      "preset": "keyboard",
+      "shield": "remappr_proto_matrix_nrf52840dk",
+      "snippets": [],
+      "extraConf": [],
+      "sysbuild": {},
+      "flashmap": "flashmap/nrf52840dk.overlay"
+    }
+  ]
+}

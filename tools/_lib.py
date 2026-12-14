@@ -54,6 +54,55 @@ def kind_of(path):
     return {"socs": "soc", "controllers": "controller", "parts": "part", "devices": "device"}.get(parts[0])
 
 
+CONFIG_KIND = "remappr.keymap"
+
+
+def is_config(doc):
+    """A board-gen config (the client's canonical `remappr.keymap` document,
+    which remappr-board-gen reads as it is) rather than the flat §4.2 form
+    of schema/device.schema.json. Catalog products are configs: only they
+    carry the layout, default keymap and peripheral wiring board-gen emits."""
+    return isinstance(doc, dict) and doc.get("kind") == CONFIG_KIND
+
+
+def config_devices(root=ROOT):
+    """[(path, doc)] for every board-gen config under devices/."""
+    out = []
+    for p in sorted((root / "devices").rglob("device.json")):
+        doc = load(p)
+        if is_config(doc):
+            out.append((p, doc))
+    return out
+
+
+def merge_bundle(src, slug, out):
+    """Moves one board-gen bundle into the shared generated/ tree: build.json
+    becomes <slug>.build.json beside boards/ (its paths stay relative to the
+    tree), every other file keeps its path. Two devices may share a file (a
+    controller's memory map) only byte for byte. Returns the conflicts."""
+    errs = []
+    for f in sorted(x for x in Path(src).rglob("*") if x.is_file()):
+        r = f.relative_to(src).as_posix()
+        dest = Path(out) / (f"{slug}.build.json" if r == "build.json" else r)
+        data = f.read_bytes()
+        if dest.exists() and dest.read_bytes() != data:
+            errs.append(f"{dest.relative_to(out).as_posix()} is also written, differently, by another device")
+            continue
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(data)
+    return errs
+
+
+def tree_diff(new, old):
+    """What differs between two folders, as `+ added`, `- removed`, `~ changed`."""
+    def files(d):
+        d = Path(d)
+        return {f.relative_to(d).as_posix(): f for f in d.rglob("*") if f.is_file()} if d.is_dir() else {}
+    a, b = files(new), files(old)
+    out = [f"+ {k}" for k in sorted(a.keys() - b.keys())] + [f"- {k}" for k in sorted(b.keys() - a.keys())]
+    return out + [f"~ {k}" for k in sorted(a.keys() & b.keys()) if a[k].read_bytes() != b[k].read_bytes()]
+
+
 def safe_path(p):
     return bool(p) and not p.startswith("/") and ".." not in Path(p).parts
 
@@ -448,6 +497,33 @@ def lint_device(path, doc, cat):
             if v["soc"] and sp["link"] not in v["soc"].get("radio", []):
                 rep.error(f"sides.{v['node']}: split.link {sp['link']} needs a radio; {v['soc']['id']} has none")
     return rep, views
+
+
+def config_controller(doc, cat):
+    """The catalog controller a config's board.controller names (by id or by
+    full target), None for a custom board, or the unknown ref as a str."""
+    ref = (doc.get("board") or {}).get("controller")
+    if not isinstance(ref, str):
+        return None
+    c = cat.controller(ref)
+    if c is None:
+        c = next((x for x in cat.controllers.values() if x["target"] == ref.split(":", 1)[-1]), None)
+    return c if c is not None else ref
+
+
+def lint_config(path, doc, cat):
+    """What the catalog itself must hold for a board-gen config. The hardware
+    checks are the client's: board-gen runs its linter in `check generate`."""
+    rep = Report()
+    slug = (doc.get("keyboard") or {}).get("id", "")
+    if not re.fullmatch(r"[a-z][a-z0-9_]*", slug):
+        rep.error(f"keyboard.id {slug!r} is the shield name: snake_case, starting with a letter")
+    c = config_controller(doc, cat)
+    if isinstance(c, str):
+        rep.error(f"board.controller {c!r} is not in the catalog (by id or target)")
+    elif c is None and not isinstance((doc.get("board") or {}).get("controller"), dict):
+        rep.error("board.controller is required (a catalog controller, or a custom board object)")
+    return rep
 
 
 def lint_controller(path, doc, cat):

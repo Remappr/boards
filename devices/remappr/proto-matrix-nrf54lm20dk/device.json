@@ -1,0 +1,126 @@
+{
+  "board": {
+    "controller": "nrf54lm20dk",
+    "matrix": {
+      "cols": [
+        "&gpio1 7 GPIO_ACTIVE_LOW",
+        "&gpio1 6 GPIO_ACTIVE_LOW",
+        "&gpio1 5 GPIO_ACTIVE_LOW"
+      ],
+      "diode": "col2row",
+      "rows": [
+        "&gpio2 0 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)",
+        "&gpio2 1 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)",
+        "&gpio2 2 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)"
+      ]
+    }
+  },
+  "keyboard": {
+    "hardware": {
+      "transform": {
+        "columns": 3,
+        "map": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "rows": 3
+      }
+    },
+    "id": "remappr_proto_matrix_nrf54lm20dk",
+    "keys": [
+      {
+        "x": 0,
+        "y": 0
+      },
+      {
+        "x": 1,
+        "y": 0
+      },
+      {
+        "x": 2,
+        "y": 0
+      },
+      {
+        "x": 0,
+        "y": 1
+      },
+      {
+        "x": 1,
+        "y": 1
+      },
+      {
+        "x": 2,
+        "y": 1
+      },
+      {
+        "x": 0,
+        "y": 2
+      },
+      {
+        "x": 1,
+        "y": 2
+      },
+      {
+        "x": 2,
+        "y": 2
+      }
+    ],
+    "name": "Remappr Proto Matrix (nRF54LM20 DK)"
+  },
+  "kind": "remappr.keymap",
+  "layers": [
+    {
+      "bindings": [
+        "Q",
+        "W",
+        "E",
+        "A",
+        "S",
+        "D",
+        "Z",
+        "X",
+        "C"
+      ],
+      "name": "base"
+    }
+  ],
+  "meta": {
+    "name": "Remappr Proto Matrix (nRF54LM20 DK)",
+    "target": "zmk"
+  },
+  "schemaVersion": 1
+}

@@ -106,6 +106,94 @@
       "path": "devices/_examples/split-wireless",
       "personality": "keyboard",
       "updatedAt": "2026-12-14T16:47:50Z"
+    },
+    {
+      "controller": "nucleo_u5a5zj_q",
+      "id": "remappr/bench14",
+      "name": "Remappr Bench 14",
+      "path": "devices/remappr/bench14",
+      "personality": "keyboard",
+      "shield": "remappr_bench14"
+    },
+    {
+      "controller": "nrf52840dongle",
+      "id": "remappr/custom-dongle",
+      "name": "Custom Dongle Pad",
+      "path": "devices/remappr/custom-dongle",
+      "personality": "keyboard",
+      "shield": "remappr_custom_dongle"
+    },
+    {
+      "controller": "promicro_nrf52840",
+      "id": "remappr/nrf52840-test",
+      "name": "nrf52840_test (14-key macropad)",
+      "path": "devices/remappr/nrf52840-test",
+      "personality": "keyboard",
+      "shield": "nrf52840_test"
+    },
+    {
+      "controller": "nrf52840dk",
+      "id": "remappr/pointer",
+      "name": "Pointer",
+      "path": "devices/remappr/pointer",
+      "personality": "mouse",
+      "shield": "remappr_pointer"
+    },
+    {
+      "controller": "nrf52840dk",
+      "id": "remappr/proto-matrix-nrf52840dk",
+      "name": "Remappr Proto Matrix (nRF52840 DK)",
+      "path": "devices/remappr/proto-matrix-nrf52840dk",
+      "personality": "keyboard",
+      "shield": "remappr_proto_matrix_nrf52840dk"
+    },
+    {
+      "controller": "nrf54lm20dk",
+      "id": "remappr/proto-matrix-nrf54lm20dk",
+      "name": "Remappr Proto Matrix (nRF54LM20 DK)",
+      "path": "devices/remappr/proto-matrix-nrf54lm20dk",
+      "personality": "keyboard",
+      "shield": "remappr_proto_matrix_nrf54lm20dk"
+    },
+    {
+      "controller": "nucleo_u5a5zj_q",
+      "id": "remappr/proto-matrix-u5a5",
+      "name": "Remappr Proto Matrix (Nucleo-U5A5ZJ-Q)",
+      "path": "devices/remappr/proto-matrix-u5a5",
+      "personality": "keyboard",
+      "shield": "remappr_proto_matrix_u5a5"
+    },
+    {
+      "controller": "nrf52840dk",
+      "id": "remappr/radio-nrf",
+      "name": "Radio nRF",
+      "path": "devices/remappr/radio-nrf",
+      "personality": "keyboard",
+      "shield": "remappr_radio_nrf"
+    },
+    {
+      "controller": "nucleo_u5a5zj_q",
+      "id": "remappr/split-u5",
+      "name": "Split U5",
+      "path": "devices/remappr/split-u5",
+      "personality": "keyboard",
+      "shield": "remappr_split_u5"
+    },
+    {
+      "controller": "nrf52840dk",
+      "id": "remappr/tkl87",
+      "name": "TKL 87",
+      "path": "devices/remappr/tkl87",
+      "personality": "keyboard",
+      "shield": "remappr_tkl87"
+    },
+    {
+      "controller": "nucleo_u5a5zj_q",
+      "id": "remappr/u5-knob-pad",
+      "name": "U5 Knob Pad",
+      "path": "devices/remappr/u5-knob-pad",
+      "personality": "keyboard",
+      "shield": "remappr_u5_knob_pad"
     }
   ],
   "parts": [

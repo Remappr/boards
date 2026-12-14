@@ -1,0 +1,71 @@
+{
+  "board": {
+    "controller": "nrf52840dk",
+    "matrix": {
+      "cols": [
+        "P1.01",
+        "P1.02"
+      ],
+      "diode": "col2row",
+      "rows": [
+        "P0.03"
+      ]
+    },
+    "radio": {
+      "channelSeed": [
+        2,
+        26,
+        50,
+        74,
+        98,
+        14,
+        38,
+        62,
+        86,
+        10,
+        34,
+        58
+      ]
+    }
+  },
+  "keyboard": {
+    "id": "remappr_radio_nrf",
+    "keys": [
+      {
+        "matrix": [
+          0,
+          0
+        ],
+        "x": 0,
+        "y": 0
+      },
+      {
+        "matrix": [
+          0,
+          1
+        ],
+        "x": 1,
+        "y": 0
+      }
+    ],
+    "name": "Radio nRF"
+  },
+  "kind": "remappr.keymap",
+  "layers": [
+    {
+      "bindings": [
+        "A",
+        "B"
+      ],
+      "name": "base"
+    }
+  ],
+  "meta": {
+    "name": "Radio nRF",
+    "target": "zmk"
+  },
+  "node": {
+    "personality": "keyboard"
+  },
+  "schemaVersion": 1
+}

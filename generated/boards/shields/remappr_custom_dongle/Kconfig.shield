@@ -1,0 +1,2 @@
+config SHIELD_REMAPPR_CUSTOM_DONGLE
+	def_bool $(shields_list_contains,remappr_custom_dongle)

@@ -16,9 +16,10 @@ release; tags start at `v0.1.0` then. Every JSON carries `"schema": 1`.
 | `controllers/<vendor>/<id>/` | `controller.json` (Zephyr target, header pins, footprint, reserved pins, status LEDs, update route), `flashmap/*.overlay`, optional `controller.dtsi` | reusable dev board or plug-in module |
 | `parts/<category>/` | `<part>.json` (pins it needs, defaults, datasheet facts) | component |
 | `devices/<maker>/<device>/` | `device.json` (+ optional `board/`, `images/`, `README.md`) | product |
+| `devices/remappr/` | Remappr's own bench and reference devices (board-gen configs) | product |
 | `devices/_examples/` | reference devices that `tools/check` keeps valid | example |
 | `schema/` | JSON Schemas for all four kinds | kind |
-| `generated/` | board-gen output (shields + `build.json`), from boards plan step 7 | — |
+| `generated/` | board-gen output of every config device: `boards/shields/<shield>/`, `flashmap/<controller>.overlay`, `<shield>.build.json`, `VERSION` (client commit) | — |
 | `index.json` | generated catalog with `updatedAt` from git | — |
 
 A **controller id** is the Zephyr board name without qualifiers; the full target
@@ -37,6 +38,18 @@ under `board/`.
 - Paths are relative and never contain `..`.
 - Devices never name their peers (dongles, followers, the other cluster): that
   is decided at run time.
+
+## Two forms of device.json
+
+- **Board-gen config** (`"kind": "remappr.keymap"`): the client's canonical
+  config, which `remappr-board-gen` reads as it is. It carries the layout,
+  the default keymap and the peripheral wiring a shield needs, so every
+  product that is built (`devices/remappr/*`) is one. Its schema and hardware
+  checks are the client's (zod parse + linter) and run in `tools/check
+  generate`; `keyboard.id` is the shield name (snake_case, unique).
+- **Flat form** (`schema/device.schema.json`, §4.2 of the boards plan): the
+  minimal hand-written intent the `_examples` show, checked by `tools/check
+  schema canonical lint`. Board-gen does not read it yet.
 
 ## Add a device
 
@@ -92,14 +105,31 @@ tools/check index --write          # after committing: refresh index.json, commi
 ```
 
 `index.json` takes `updatedAt` from `git log`, so commit your change first,
-then regenerate and commit the index. `generate` and `dtc` are hooks for
-boards plan step 7 and skip until `generated/` exists. Needs Python 3 with
-`jsonschema`.
+then regenerate and commit the index. Needs Python 3 with `jsonschema`.
+
+`generate` and `dtc` run the client: point `--client` or `REMAPPR_CLIENT` at a
+`remapprClientFirmware` checkout at the commit in `generated/VERSION`, with
+`dist/` built (`pnpm build`).
+
+```sh
+export REMAPPR_CLIENT=~/src/remapprClientFirmware
+tools/check generate               # regenerate in a temp dir, fail on any diff
+tools/check generate --write       # rewrite generated/ (and VERSION, if the client moved)
+tools/check dtc                    # the client's dtc harness on every generated shield
+```
+
+`generate` refuses a client at another commit than `VERSION` unless given
+`--write`. `dtc` runs the client's `dtcHarness.ts` (cpp, a stub board, dtc,
+edtlib bindings, firmware node labels) against Zephyr and remappr-firmware
+(`ZEPHYR_BASE`, `REMAPPR_FIRMWARE`, else `~/Projects/remappr-ws/*`); it skips
+only when `dtc` or `cpp` is not installed.
 
 ## Use from the firmware and the client
 
 - Firmware: a west project (`modules/remappr-boards`); `zephyr/module.yml`
-  makes `generated/` a board root.
+  makes `generated/` a board root, so `-DSHIELD=remappr_bench14` finds the
+  shield. `tools/recipe/build_from_json.py generated/<shield>.build.json`
+  prints the west build (memory map from `generated/flashmap/`).
 - Client: `"@remappr/boards": "github:Remappr/boards#<tag>"`, bundled as the
   built-in catalog; private sources use the same layout.
 

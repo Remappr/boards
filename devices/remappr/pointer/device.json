@@ -1,0 +1,56 @@
+{
+  "board": {
+    "controller": "nrf52840dk",
+    "sensor": {
+      "bus": "arduino_spi",
+      "cpi": {
+        "max": 26000,
+        "min": 100,
+        "native": 800,
+        "step": 50
+      },
+      "cs": "P1.12",
+      "motion": "P1.10",
+      "part": "pixart,paw3395",
+      "reset": "P1.11"
+    }
+  },
+  "keyboard": {
+    "id": "remappr_pointer",
+    "keys": [
+      {
+        "x": 0,
+        "y": 0
+      },
+      {
+        "x": 1,
+        "y": 0
+      }
+    ],
+    "name": "Pointer"
+  },
+  "kind": "remappr.keymap",
+  "layers": [
+    {
+      "bindings": [
+        "A",
+        "B"
+      ],
+      "name": "base"
+    }
+  ],
+  "meta": {
+    "name": "Pointer",
+    "target": "zmk"
+  },
+  "node": {
+    "personality": "mouse",
+    "sensor": {
+      "defaults": {
+        "angleSnap": true,
+        "liftCutoff": "2mm"
+      }
+    }
+  },
+  "schemaVersion": 1
+}

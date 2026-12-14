@@ -1,0 +1,83 @@
+{
+  "board": {
+    "controller": "nrf52840dongle",
+    "matrix": {
+      "cols": [
+        "COL0",
+        "COL1"
+      ],
+      "diode": "col2row",
+      "rows": [
+        "ROW0",
+        "ROW1"
+      ]
+    },
+    "pinMap": {
+      "COL0": "&gpio0 31",
+      "COL1": "&gpio1 13",
+      "ROW0": "&gpio0 2",
+      "ROW1": "&gpio0 29"
+    },
+    "statusLeds": [
+      {
+        "function": "link",
+        "led": "led0_green"
+      }
+    ]
+  },
+  "keyboard": {
+    "id": "remappr_custom_dongle",
+    "keys": [
+      {
+        "matrix": [
+          0,
+          0
+        ],
+        "x": 0,
+        "y": 0
+      },
+      {
+        "matrix": [
+          0,
+          1
+        ],
+        "x": 1,
+        "y": 0
+      },
+      {
+        "matrix": [
+          1,
+          0
+        ],
+        "x": 0,
+        "y": 1
+      },
+      {
+        "matrix": [
+          1,
+          1
+        ],
+        "x": 1,
+        "y": 1
+      }
+    ],
+    "name": "Custom Dongle Pad"
+  },
+  "kind": "remappr.keymap",
+  "layers": [
+    {
+      "bindings": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "name": "base"
+    }
+  ],
+  "meta": {
+    "name": "Custom Dongle Pad",
+    "target": "zmk"
+  },
+  "schemaVersion": 1
+}

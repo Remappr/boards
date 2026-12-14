@@ -6,16 +6,32 @@
   tools/check canonical   every data JSON is in canonical minimal form   [--write fixes]
   tools/check lint        hardware linter: pins, reserved pins, USB budget, links, files
   tools/check index       index.json matches the catalog + git dates     [--write updates]
-  tools/check generate    generated/ matches the pinned client (step 7)
-  tools/check dtc         generated shields compile with dtc (step 7)
+  tools/check generate    generated/ matches board-gen of the pinned client    [--write regenerates]
+  tools/check dtc         generated shields compile (cpp + dtc + bindings, the client's harness)
   tools/check selftest    the tools' own unit tests
   tools/check all         all of the above in order
 
 Several steps may be named at once: `tools/check schema canonical lint index`.
-Exit status 1 when any step fails."""
+Exit status 1 when any step fails.
+
+A device.json is either the flat form of schema/device.schema.json (the
+_examples) or a board-gen config: the client's canonical `remappr.keymap`
+document, which remappr-board-gen reads as it is. Catalog products are
+configs. Their full schema and hardware checks are the client's own (its zod
+parse and linter), run by `generate`; schema/canonical/lint check here only
+what the catalog needs (version, kind, sorted form, shield name, controller).
+
+`generate` and `dtc` need the client checkout pinned in generated/VERSION, its
+`dist/` built: --client <dir> or REMAPPR_CLIENT. `dtc` also reads Zephyr and
+remappr-firmware (ZEPHYR_BASE, REMAPPR_FIRMWARE, else ~/Projects/remappr-ws/*)
+and skips when dtc or cpp is not installed."""
 
 import argparse
+import os
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -42,7 +58,7 @@ def step_schema(args):
             print(f"  schema/{k}.schema.json: not a valid JSON Schema: {e.message}")
             ok = False
         schemas[k] = jsonschema.Draft202012Validator(s)
-    n = 0
+    n = configs = 0
     for p in _lib.data_files():
         n += 1
         try:
@@ -52,6 +68,12 @@ def step_schema(args):
             ok = False
             continue
         kind = _lib.kind_of(p)
+        if kind == "device" and _lib.is_config(doc):
+            configs += 1
+            if doc.get("schemaVersion") != 1:
+                print(f"  {rel(p)}: schemaVersion must be 1")
+                ok = False
+            continue
         errs = sorted(schemas[kind].iter_errors(doc), key=lambda e: list(e.absolute_path))
         for e in errs:
             where = "/".join(str(x) for x in e.absolute_path) or "(top)"
@@ -61,7 +83,7 @@ def step_schema(args):
         if doc.get("$schema") != exp:
             print(f"  {rel(p)}: $schema must be {exp!r}")
             ok = False
-    print(f"  {n} files checked")
+    print(f"  {n} files checked ({configs} board-gen configs: kind and version here, the client's parse in `generate`)")
     return ok
 
 
@@ -71,7 +93,9 @@ def step_canonical(args):
     files = list(_lib.data_files())
     for p in files:
         text = p.read_text(encoding="utf-8")
-        doc, notes = canonicalize(p, load(p), cat)
+        doc = load(p)
+        # A config's defaults are the client's: only its form is checked here.
+        doc, notes = (doc, []) if _lib.is_config(doc) else canonicalize(p, doc, cat)
         want = dump(doc)
         if text == want:
             continue
@@ -93,11 +117,18 @@ def step_lint(args):
     cat = Catalog()
     ok = True
     n = 0
+    shields = {}
     for p in _lib.data_files():
         n += 1
         doc = load(p)
         kind = _lib.kind_of(p)
-        if kind == "device":
+        if kind == "device" and _lib.is_config(doc):
+            rep = _lib.lint_config(p, doc, cat)
+            slug = doc.get("keyboard", {}).get("id")
+            if slug in shields:
+                rep.error(f"shield name {slug!r} is also {rel(shields[slug])}'s")
+            shields[slug] = p
+        elif kind == "device":
             rep, _ = _lib.lint_device(p, doc, cat)
         else:
             rep = getattr(_lib, f"lint_{kind}")(p, doc, cat)
@@ -146,6 +177,17 @@ def build_index():
         idx["parts"].append(stamp({"id": pid, "name": c["name"], "category": c["category"], "path": rel(p)}, p))
     for p in sorted((ROOT / "devices").rglob("device.json")):
         d = load(p)
+        if _lib.is_config(d):
+            c = _lib.config_controller(d, cat)
+            ctl = d["board"]["controller"]
+            e = {"id": rel(p.parent)[len("devices/"):], "name": d["meta"]["name"], "path": rel(p.parent),
+                 "personality": d.get("node", {}).get("personality", "keyboard"), "shield": d["keyboard"]["id"]}
+            if isinstance(c, dict):
+                e["controller"] = c["id"]
+            elif isinstance(ctl, dict):
+                e["soc"] = ctl["soc"]
+            idx["devices"].append(stamp(e, p.parent))
+            continue
         e = {"id": rel(p.parent)[len("devices/"):], "name": d["name"], "personality": d["personality"], "path": rel(p.parent)}
         if "controller" in d:
             e["controller"] = d["controller"]
@@ -173,24 +215,133 @@ def step_index(args):
     return False
 
 
+def client_dir(args):
+    """The client checkout board-gen and the dtc harness come from, or None."""
+    d = args.client or os.environ.get("REMAPPR_CLIENT")
+    return Path(d).resolve() if d else None
+
+
+def client_head(client):
+    r = subprocess.run(["git", "-C", str(client), "rev-parse", "HEAD"], capture_output=True, text=True, check=False)
+    return r.stdout.strip() or None
+
+
+# The client's built-in snapshot is an older copy of this repo; every entry
+# clashes with the same entry here, which wins. Expected, so not printed.
+SOURCE_CLASH = "is in sources"
+
+
+def board_gen(cli, out):
+    """Every board-gen config through remappr-board-gen into one bundle tree:
+    shields under boards/shields/, memory maps under flashmap/, each device's
+    build.json as <shield>.build.json. False on a board-gen error."""
+    ok = True
+    for p, doc in _lib.config_devices():
+        slug = doc["keyboard"]["id"]
+        with tempfile.TemporaryDirectory() as tmp:
+            r = subprocess.run(["node", str(cli), str(p), "--out", tmp, "--source", str(ROOT), "--source-class", "official"],
+                               capture_output=True, text=True, check=False)
+            for line in r.stderr.splitlines():
+                if SOURCE_CLASH not in line:
+                    print(f"  {rel(p)}: {line}")
+            if r.returncode != 0:
+                print(f"  {rel(p)}: remappr-board-gen failed (exit {r.returncode})")
+                ok = False
+                continue
+            for m in _lib.merge_bundle(Path(tmp), slug, out):
+                print(f"  {rel(p)}: error: {m}")
+                ok = False
+    return ok
+
+
 def step_generate(args):
-    # Hook for boards plan step 7: regenerate generated/ with the client pinned
-    # in generated/VERSION (remappr-board-gen) and fail on diff.
-    if not (ROOT / "generated" / "VERSION").exists():
-        print("  SKIP: generated/ is not populated yet (boards plan step 7)")
-        return True
-    print("  error: generated/VERSION exists but the generate step is not implemented yet")
+    gen = ROOT / "generated"
+    pinned = (gen / "VERSION").read_text(encoding="utf-8").strip() if (gen / "VERSION").exists() else None
+    client = client_dir(args)
+    if client is None:
+        print("  error: no client: pass --client <remapprClientFirmware checkout> or set REMAPPR_CLIENT"
+              + (f" (generated/ is pinned to {pinned})" if pinned else ""))
+        return False
+    cli = client / "dist" / "cli" / "boardGen.js"
+    if not cli.is_file():
+        print(f"  error: {cli} is missing: build the client (pnpm build)")
+        return False
+    head = client_head(client)
+    if head is None:
+        print(f"  error: {client} is not a git checkout: the pinned commit cannot be checked")
+        return False
+    if pinned and head != pinned and not args.write:
+        print(f"  error: generated/ is pinned to client {pinned}; {client} is at {head}."
+              " Check out the pinned commit, or regenerate with this one: `tools/check generate --write`")
+        return False
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "generated"
+        out.mkdir()
+        if not board_gen(cli, out):
+            return False
+        (out / "VERSION").write_text(head + "\n", encoding="utf-8")
+        diffs = _lib.tree_diff(out, gen)
+        if not diffs:
+            print(f"  generated/ is up to date ({len(_lib.config_devices())} devices, client {head[:12]})")
+            return True
+        if args.write:
+            shutil.rmtree(gen, ignore_errors=True)
+            shutil.copytree(out, gen)
+            print(f"  wrote generated/ ({len(diffs)} files changed, client {head[:12]})")
+            return True
+    for d in diffs:
+        print(f"  {d}")
+    print("  generated/ is stale: run `tools/check generate --write` and commit it")
     return False
+
+
+# Runs the client's own dtc harness (src/config/compilers/remappr/dtcHarness.ts,
+# Node strips its types): cpp with the Zephyr + firmware includes, a stub board
+# for the labels the shield references, dtc, then edtlib against the bindings,
+# and the check that firmware-read nodes carry the label the firmware reads.
+DTC_SCRIPT = r"""
+import { readFileSync } from 'node:fs'
+const [harness, ...files] = process.argv.slice(1)
+const { dtcToolchain, dtcCheck, labelCheck } = await import(harness)
+const tc = dtcToolchain()
+if (!tc) {
+    console.log('no toolchain: set ZEPHYR_BASE and REMAPPR_FIRMWARE (or keep them under ~/Projects/remappr-ws)')
+    process.exit(3)
+}
+let bad = 0
+for (const f of files) {
+    const text = readFileSync(f, 'utf8')
+    const r = dtcCheck(tc, text)
+    const labels = labelCheck(tc, text)
+    if (r.ok && !labels.length) continue
+    bad++
+    console.log(`${f}:\n${r.log}${labels.map((l) => `label: ${l}`).join('\n')}`)
+}
+process.exit(bad ? 1 : 0)
+"""
 
 
 def step_dtc(args):
-    # Hook for boards plan step 7: cpp + dtc each generated shield against the
-    # pinned firmware + Zephyr (the client's dtcHarness.ts recipe).
-    if not (ROOT / "generated" / "boards").exists():
-        print("  SKIP: no generated shields yet (boards plan step 7)")
+    shields = sorted((ROOT / "generated" / "boards" / "shields").glob("*/*.overlay"))
+    if not shields:
+        print("  SKIP: no generated shields")
         return True
-    print("  error: generated shields exist but the dtc step is not implemented yet")
-    return False
+    missing = [t for t in ("dtc", "cpp") if not shutil.which(t)]
+    if missing:
+        print(f"  SKIP: {' and '.join(missing)} not installed")
+        return True
+    client = client_dir(args)
+    harness = client / "src/config/compilers/remappr/dtcHarness.ts" if client else None
+    if harness is None or not harness.is_file():
+        print("  error: the dtc harness comes from the client: pass --client <remapprClientFirmware checkout> or set REMAPPR_CLIENT")
+        return False
+    r = subprocess.run(["node", "--input-type=module", "-e", DTC_SCRIPT, harness.as_uri(), *map(str, shields)],
+                       capture_output=True, text=True, check=False, cwd=ROOT)
+    for line in (r.stdout + r.stderr).splitlines():
+        print(f"  {line}")
+    if r.returncode == 0:
+        print(f"  {len(shields)} shields compile")
+    return r.returncode == 0
 
 
 def step_selftest(args):
@@ -202,8 +353,9 @@ def step_selftest(args):
 def main():
     ap = argparse.ArgumentParser(prog="tools/check", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("steps", nargs="+", choices=STEPS + ["all"])
-    ap.add_argument("--write", action="store_true", help="canonical/index: fix instead of failing")
+    ap.add_argument("--write", action="store_true", help="canonical/index/generate: fix instead of failing")
     ap.add_argument("-v", "--verbose", action="store_true", help="lint: also print notes")
+    ap.add_argument("--client", help="generate/dtc: the remapprClientFirmware checkout (default: $REMAPPR_CLIENT)")
     args = ap.parse_args()
     steps = STEPS if "all" in args.steps else args.steps
     failed = []

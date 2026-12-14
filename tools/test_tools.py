@@ -1,7 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
 """Unit tests for tools/_lib.py, run by `tools/check selftest`."""
 
+import shutil
+import tempfile
 import unittest
+from pathlib import Path
 
 import _lib
 from _lib import ROOT, Catalog
@@ -69,6 +72,36 @@ class Tools(unittest.TestCase):
         self.assertNotIn("flashmap", out)
         self.assertNotIn("parts", out)
         self.assertEqual(len(notes), 4)
+
+    def test_config_lint(self):
+        cfg = {"kind": "remappr.keymap", "schemaVersion": 1, "keyboard": {"id": "remappr_x"},
+               "board": {"controller": "nrf52840dk/nrf52840"}}
+        self.assertTrue(_lib.is_config(cfg))
+        self.assertEqual(_lib.lint_config(DEV, cfg, self.cat).errors, [])
+        self.assertEqual(_lib.config_controller(cfg, self.cat)["id"], "nrf52840dk")
+        cfg = {"kind": "remappr.keymap", "keyboard": {"id": "Bad-Name"}, "board": {"controller": "nope"}}
+        errs = _lib.lint_config(DEV, cfg, self.cat).errors
+        self.assertTrue(any("snake_case" in e for e in errs))
+        self.assertTrue(any("'nope' is not in the catalog" in e for e in errs))
+
+    def test_merge_bundle(self):
+        with tempfile.TemporaryDirectory() as t:
+            t = Path(t)
+            for name, body in (("a", "map"), ("b", "map"), ("c", "other")):
+                (t / name / "flashmap").mkdir(parents=True)
+                (t / name / "build.json").write_text(name)
+                (t / name / "flashmap" / "dk.overlay").write_text(body)
+            out = t / "out"
+            self.assertEqual(_lib.merge_bundle(t / "a", "a", out), [])
+            self.assertEqual(_lib.merge_bundle(t / "b", "b", out), [])
+            self.assertEqual(len(_lib.merge_bundle(t / "c", "c", out)), 1)
+            self.assertEqual((out / "b.build.json").read_text(), "b")
+            old = t / "old"
+            shutil.copytree(out, old)
+            (old / "a.build.json").write_text("x")
+            (old / "gone").write_text("")
+            self.assertEqual(_lib.tree_diff(out, old), ["- gone", "~ a.build.json"])
+            self.assertEqual(_lib.tree_diff(out, t / "missing")[0], "+ a.build.json")
 
 
 if __name__ == "__main__":
