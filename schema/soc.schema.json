@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Remappr/boards/schema/soc.schema.json",
+  "title": "Remappr SoC or SoC family",
+  "description": "socs/<vendor>/<family>/family.json (shared facts) or socs/<vendor>/<family>/<soc>.json (one chip; its fields override the family's).",
+  "oneOf": [{ "$ref": "#/$defs/family" }, { "$ref": "#/$defs/soc" }],
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_]*$" },
+    "radio": {
+      "description": "2.4 GHz protocols the chip's own radio runs.",
+      "type": "array",
+      "items": { "enum": ["ble", "esb"] },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "hasUsart": {
+      "description": "true when the chip has a USART (the node bus uses it); false falls back to a plain UART.",
+      "type": "boolean"
+    },
+    "ws2812": {
+      "description": "WS2812 over SPI: the clock and the byte sent per bit (one low lead-in bit, then the pulse). Proven on hardware at this clock.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["spiHz", "oneFrame", "zeroFrame"],
+      "properties": {
+        "spiHz": { "type": "integer", "minimum": 1 },
+        "oneFrame": { "type": "string", "pattern": "^0x[0-9A-F]{2}$" },
+        "zeroFrame": { "type": "string", "pattern": "^0x[0-9A-F]{2}$" }
+      }
+    },
+    "family": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["$schema", "schema", "id", "vendor", "name", "arch", "pinLabel", "hasUsart"],
+      "properties": {
+        "$schema": { "type": "string" },
+        "schema": { "const": 1 },
+        "id": { "$ref": "#/$defs/id" },
+        "vendor": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "arch": { "type": "string", "minLength": 1 },
+        "pinLabel": {
+          "description": "How a SoC pin is written and how it becomes a devicetree phandle+pin. `pattern` captures `pin` (and `port` when the chip has ports); `dt` fills {port}, {port:lower} and {pin}.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["form", "pattern", "dt", "maxPin"],
+          "properties": {
+            "form": { "type": "string", "minLength": 1 },
+            "pattern": { "type": "string", "minLength": 1 },
+            "dt": { "type": "string", "minLength": 1 },
+            "maxPin": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "hasUsart": { "$ref": "#/$defs/hasUsart" },
+        "radio": { "$ref": "#/$defs/radio" },
+        "romBootloader": {
+          "description": "The firmware fw-update catalog entry for the chip's own ROM bootloader, when it has one Remappr can enter.",
+          "type": "string",
+          "minLength": 1
+        },
+        "ws2812": { "$ref": "#/$defs/ws2812" }
+      }
+    },
+    "soc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["$schema", "schema", "id", "family", "name", "flashKiB", "ramKiB"],
+      "properties": {
+        "$schema": { "type": "string" },
+        "schema": { "const": 1 },
+        "id": { "$ref": "#/$defs/id" },
+        "family": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "flashKiB": { "type": "integer", "minimum": 0, "description": "On-chip flash/RRAM; 0 when code runs from external flash." },
+        "ramKiB": { "type": "integer", "minimum": 1 },
+        "usb": {
+          "description": "The device USB controller. Absent = no USB device port.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["controller", "speed", "endpoints"],
+          "properties": {
+            "controller": { "type": "string", "minLength": 1 },
+            "speed": { "enum": ["full", "high"] },
+            "endpoints": {
+              "description": "Usable IN / OUT endpoints EXCLUDING EP0.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["in", "out"],
+              "properties": {
+                "in": { "type": "integer", "minimum": 0 },
+                "out": { "type": "integer", "minimum": 0 }
+              }
+            }
+          }
+        },
+        "hasUsart": { "$ref": "#/$defs/hasUsart" },
+        "radio": { "$ref": "#/$defs/radio" },
+        "ws2812": { "$ref": "#/$defs/ws2812" }
+      }
+    }
+  }
+}

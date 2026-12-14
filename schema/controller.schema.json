@@ -1,0 +1,288 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Remappr/boards/schema/controller.schema.json",
+  "title": "Remappr controller",
+  "description": "controllers/<vendor>/<id>/controller.json: a reusable dev board or plug-in module. Paths are relative to the controller folder and never contain '..'.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema",
+    "id",
+    "name",
+    "soc",
+    "target"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema": {
+      "const": 1
+    },
+    "id": {
+      "description": "The Zephyr board name without qualifiers (the folder name).",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_]*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "soc": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_]*$"
+    },
+    "target": {
+      "description": "Full Zephyr board target with qualifiers.",
+      "$ref": "#/$defs/target"
+    },
+    "url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "dtsi": {
+      "description": "Devicetree the JSON cannot express, included by board-gen.",
+      "$ref": "#/$defs/path"
+    },
+    "pins": {
+      "description": "Header pin labels. A label is <alias><number> (or the bare number when \"\" is an alias); the number indexes `header` (SoC pin) and `connector` (devicetree nexus). Without `pins`, labels are SoC pins.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "header",
+        "aliases"
+      ],
+      "properties": {
+        "connector": {
+          "type": "string",
+          "pattern": "^&[a-z0-9_]+$"
+        },
+        "header": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[0-9]+$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minProperties": 1
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        }
+      }
+    },
+    "footprint": {
+      "description": "The header as drawn, top view, USB at the top: each side's pads top to bottom (pin labels or power/control pad names).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "left",
+        "right"
+      ],
+      "properties": {
+        "left": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "right": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "reservedPins": {
+      "description": "SoC pins a device must not use (or uses at its own risk), with what holds them.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pin",
+          "use"
+        ],
+        "properties": {
+          "pin": {
+            "type": "string",
+            "minLength": 1
+          },
+          "use": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "safeBoot": {
+      "description": "Devicetree label of the button for the safe-boot alias.",
+      "$ref": "#/$defs/label"
+    },
+    "statusLeds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "led",
+          "function"
+        ],
+        "properties": {
+          "led": {
+            "$ref": "#/$defs/label"
+          },
+          "function": {
+            "enum": [
+              "link",
+              "pairing",
+              "bonded",
+              "heartbeat",
+              "activity",
+              "battery"
+            ]
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "watchdog": {
+      "description": "Devicetree label of the watchdog to enable.",
+      "$ref": "#/$defs/label"
+    },
+    "usb": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maximumSpeed"
+      ],
+      "properties": {
+        "maximumSpeed": {
+          "enum": [
+            "full",
+            "high"
+          ]
+        }
+      }
+    },
+    "update": {
+      "$ref": "#/$defs/update"
+    },
+    "variants": {
+      "description": "The same physical board with another bootloader or memory map. Fields override the base.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-z0-9_-]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "target"
+        ],
+        "properties": {
+          "target": {
+            "$ref": "#/$defs/target"
+          },
+          "update": {
+            "$ref": "#/$defs/update"
+          }
+        }
+      },
+      "minProperties": 1
+    },
+    "zmk": {
+      "description": "How ZMK names this board, when it differs: its board name (default `id`) and its header nexus (default `pins.connector`).",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "board": {
+          "type": "string",
+          "minLength": 1
+        },
+        "connector": {
+          "type": "string",
+          "pattern": "^&[a-z0-9_]+$"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "label": {
+      "type": "string",
+      "pattern": "^[a-z_][a-z0-9_]*$"
+    },
+    "target": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+(/[a-z0-9_]+)*$"
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9_./-]+$"
+    },
+    "update": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bootloader": {
+          "description": "The firmware's fw-update catalog entry (dts/remappr/fw-update/<name>.dtsi), or none.",
+          "enum": [
+            "st-rom-stm32u5",
+            "nordic-open-dfu",
+            "adafruit-nrf52",
+            "none"
+          ]
+        },
+        "retainedEntry": {
+          "description": "Retained-RAM node the route uses to enter the bootloader (from the memory map).",
+          "$ref": "#/$defs/label"
+        },
+        "entryResetPin": {
+          "description": "SoC pin, active low, wired to RESET: pulling it enters the bootloader.",
+          "type": "string",
+          "minLength": 1
+        },
+        "confirmChecks": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "usb",
+              "app"
+            ]
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "mcuboot": {
+          "description": "false when the bootloader must stay first in flash.",
+          "type": "boolean"
+        },
+        "flashmaps": {
+          "description": "Named memory maps (REMAPPR_FLASHMAP); `default` is used unless the device names another.",
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/path"
+          },
+          "minProperties": 1
+        }
+      },
+      "minProperties": 1
+    }
+  }
+}

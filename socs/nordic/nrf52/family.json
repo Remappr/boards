@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../schema/soc.schema.json",
+  "arch": "arm-cortex-m4f",
+  "hasUsart": false,
+  "id": "nrf52",
+  "name": "nRF52 Series",
+  "pinLabel": {
+    "dt": "&gpio{port} {pin}",
+    "form": "P0.13",
+    "maxPin": 31,
+    "pattern": "^P(?<port>[0-9])\\.(?<pin>[0-9]{1,2})$"
+  },
+  "radio": [
+    "ble",
+    "esb"
+  ],
+  "schema": 1,
+  "vendor": "nordic",
+  "ws2812": {
+    "oneFrame": "0x70",
+    "spiHz": 4000000,
+    "zeroFrame": "0x40"
+  }
+}

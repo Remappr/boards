@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schema/device.schema.json",
+  "boardRoot": "board",
+  "communication": {
+    "nodeBus": {
+      "bus": "usart2",
+      "role": "main",
+      "transport": "usart"
+    }
+  },
+  "flashmap": "board/flashmap.overlay",
+  "leds": {
+    "bus": "spi1",
+    "count": 12,
+    "part": "ws2812b",
+    "pin": "PA7"
+  },
+  "matrix": {
+    "cols": [
+      "PB0",
+      "PB1",
+      "PB2",
+      "PB3"
+    ],
+    "diodeDirection": "row2col",
+    "rows": [
+      "PA0",
+      "PA1",
+      "PA2"
+    ]
+  },
+  "name": "Custom U5 PCB",
+  "personality": "keyboard",
+  "schema": 1,
+  "soc": "stm32u5a5",
+  "target": "acme_u5_pcb"
+}

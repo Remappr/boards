@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../schema/soc.schema.json",
+  "family": "rp2040",
+  "flashKiB": 0,
+  "id": "rp2040",
+  "name": "RP2040",
+  "ramKiB": 264,
+  "schema": 1,
+  "usb": {
+    "controller": "usbd",
+    "endpoints": {
+      "in": 15,
+      "out": 15
+    },
+    "speed": "full"
+  }
+}

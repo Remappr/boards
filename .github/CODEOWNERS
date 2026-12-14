@@ -1,0 +1,8 @@
+# Maintainer review on the data every build depends on. Devices are owned by
+# whoever adds them; schema, SoC and controller changes need a maintainer.
+*                 @Wolffyx
+/schema/          @Wolffyx
+/socs/            @Wolffyx
+/controllers/     @Wolffyx
+/tools/           @Wolffyx
+/zephyr/          @Wolffyx

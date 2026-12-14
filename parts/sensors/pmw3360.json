@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schema/part.schema.json",
+  "bus": "spi",
+  "category": "sensors",
+  "facts": {
+    "cpiMax": 12000,
+    "cpiMin": 100,
+    "cpiStep": 100,
+    "motionActive": "low",
+    "spiMaxHz": 2000000,
+    "spiMode": 3
+  },
+  "id": "pmw3360",
+  "name": "PixArt PMW3360 optical motion sensor",
+  "pins": {
+    "optional": [
+      "reset"
+    ],
+    "required": [
+      "cs",
+      "motion"
+    ]
+  },
+  "schema": 1,
+  "source": "PixArt PMW3360DM-T2QU datasheet. No Remappr driver yet (no compatible): a device using it fails lint until one exists."
+}

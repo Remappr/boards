@@ -1,0 +1,23 @@
+{
+  "$schema": "../../schema/part.schema.json",
+  "bus": "gpio",
+  "category": "encoders",
+  "compatible": "gpio-qdec",
+  "defaults": {
+    "sampleTimeUs": 2000,
+    "stepsPerDetent": 4
+  },
+  "id": "ec11",
+  "name": "Alps EC11 rotary encoder (quadrature, optional push switch)",
+  "pins": {
+    "optional": [
+      "switch"
+    ],
+    "required": [
+      "a",
+      "b"
+    ]
+  },
+  "schema": 1,
+  "source": "Defaults from the client's gpio-qdec emitter (boardHardware.ts: steps-per-period 4, sample-time-us 2000)."
+}

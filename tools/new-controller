@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""tools/new-controller: scaffold controllers/<vendor>/<id>/controller.json +
+README.md for a reusable dev board or plug-in module.
+
+Asks for the vendor folder, the Zephyr board name (the id), a display name,
+the SoC and the full Zephyr target, writes the minimal controller.json, then
+runs the schema, canonical and lint checks. Fill in pins, footprint,
+reservedPins, statusLeds and update (memory maps under flashmap/) from the
+board's own files afterwards. Every answer can be given as a flag; with
+--non-interactive a missing flag is an error."""
+
+import argparse
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _lib import ROOT, Catalog, dump  # noqa: E402
+
+ID = re.compile(r"^[a-z0-9][a-z0-9_]*$")
+TARGET = re.compile(r"^[a-z0-9_]+(/[a-z0-9_]+)*$")
+
+
+def ask(args, key, prompt, check=None, choices=None, default=None):
+    val = getattr(args, key)
+    while True:
+        if val is None and args.non_interactive:
+            if default is not None:
+                return default
+            sys.exit(f"--{key} is required with --non-interactive")
+        if val is None:
+            hint = f" ({default})" if default else ""
+            val = input(f"{prompt}{hint}: ").strip() or default or ""
+        if choices and val not in choices:
+            msg = f"{val!r} is not one of: {', '.join(choices)}"
+        elif check and not check(val):
+            msg = f"{val!r} is not valid"
+        else:
+            return val
+        if args.non_interactive:
+            sys.exit(msg)
+        print(f"  {msg}")
+        val = None
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="tools/new-controller", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--vendor", help="vendor folder (e.g. nordic, st, seeed)")
+    ap.add_argument("--id", help="Zephyr board name without qualifiers")
+    ap.add_argument("--name", help="display name")
+    ap.add_argument("--soc", help="SoC id from socs/")
+    ap.add_argument("--target", help="full Zephyr target, e.g. nrf52840dk/nrf52840")
+    ap.add_argument("--non-interactive", action="store_true")
+    ap.add_argument("--no-check", action="store_true", help="skip running tools/check afterwards")
+    args = ap.parse_args()
+
+    cat = Catalog()
+    vendor = ask(args, "vendor", "Vendor folder", ID.match)
+    cid = ask(args, "id", "Zephyr board name (id)", ID.match)
+    if cid in cat.controllers:
+        sys.exit(f"controller {cid!r} already exists")
+    name = ask(args, "name", "Display name", bool, default=cid)
+    soc = ask(args, "soc", "SoC", choices=sorted(cat.socs))
+    target = ask(args, "target", "Zephyr target", TARGET.match, default=f"{cid}/{soc}")
+
+    folder = ROOT / "controllers" / vendor / cid
+    folder.mkdir(parents=True)
+    doc = {"$schema": "../../../schema/controller.schema.json", "schema": 1, "id": cid, "name": name, "soc": soc, "target": target}
+    (folder / "controller.json").write_text(dump(doc), encoding="utf-8")
+    (folder / "README.md").write_text(
+        f"# {name}\n\nZephyr target `{target}`, SoC `{soc}`.\n\n"
+        "Sources: link the Zephyr board files and the vendor pinout every fact here comes from.\n", encoding="utf-8")
+    print(f"wrote controllers/{vendor}/{cid}/controller.json and README.md", flush=True)
+    if args.no_check:
+        return 0
+    return subprocess.run([str(ROOT / "tools" / "check"), "schema", "canonical", "lint"], check=False).returncode
+
+
+if __name__ == "__main__":
+    sys.exit(main())

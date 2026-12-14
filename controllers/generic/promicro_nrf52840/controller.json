@@ -1,0 +1,92 @@
+{
+  "$schema": "../../../schema/controller.schema.json",
+  "footprint": {
+    "left": [
+      "D1",
+      "D0",
+      "GND",
+      "GND",
+      "D2",
+      "D3",
+      "D4",
+      "D5",
+      "D6",
+      "D7",
+      "D8",
+      "D9"
+    ],
+    "right": [
+      "RAW",
+      "GND",
+      "RST",
+      "VCC",
+      "D21",
+      "D20",
+      "D19",
+      "D18",
+      "D15",
+      "D14",
+      "D16",
+      "D10"
+    ]
+  },
+  "id": "promicro_nrf52840",
+  "name": "Pro Micro nRF52840 (nice!nano clone)",
+  "pins": {
+    "aliases": [
+      "P",
+      "D",
+      ""
+    ],
+    "header": {
+      "0": "P0.08",
+      "1": "P0.06",
+      "10": "P0.09",
+      "14": "P1.11",
+      "15": "P1.13",
+      "16": "P0.10",
+      "18": "P1.15",
+      "19": "P0.02",
+      "2": "P0.17",
+      "20": "P0.29",
+      "21": "P0.31",
+      "3": "P0.20",
+      "4": "P0.22",
+      "5": "P0.24",
+      "6": "P1.00",
+      "7": "P0.11",
+      "8": "P1.04",
+      "9": "P1.06"
+    }
+  },
+  "reservedPins": [
+    {
+      "pin": "P0.15",
+      "use": "led0 (status LED)"
+    }
+  ],
+  "schema": 1,
+  "soc": "nrf52840",
+  "statusLeds": [
+    {
+      "function": "link",
+      "led": "led0"
+    }
+  ],
+  "target": "promicro_nrf52840/nrf52840/uf2",
+  "update": {
+    "bootloader": "adafruit-nrf52",
+    "flashmaps": {
+      "default": "flashmap/default.overlay"
+    },
+    "mcuboot": false
+  },
+  "variants": {
+    "swd": {
+      "target": "promicro_nrf52840/nrf52840",
+      "update": {
+        "bootloader": "none"
+      }
+    }
+  }
+}

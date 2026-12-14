@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Remappr/boards/schema/part.schema.json",
+  "title": "Remappr part",
+  "description": "parts/<category>/<id>.json: an off-the-shelf component preset, so a device names the part instead of its datasheet numbers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "schema", "id", "name", "category", "pins"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "name": { "type": "string", "minLength": 1 },
+    "category": { "enum": ["leds", "sensors", "encoders", "power"] },
+    "compatible": { "description": "Devicetree compatible of the driver Remappr builds for it. Absent = no Remappr driver yet.", "type": "string", "pattern": "^[a-z0-9-]+(,[a-z0-9-]+)?$" },
+    "bus": { "enum": ["gpio", "spi", "adc"] },
+    "pins": {
+      "description": "The roles a device assigns pins to; `required` lists the ones it must assign.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required"],
+      "properties": {
+        "required": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "optional": { "type": "array", "items": { "type": "string" }, "uniqueItems": true, "minItems": 1 }
+      }
+    },
+    "defaults": {
+      "description": "Values a device gets unless it sets its own (canonical device JSON leaves them out).",
+      "type": "object",
+      "minProperties": 1
+    },
+    "facts": {
+      "description": "Datasheet facts the generator and linter read (not device-settable).",
+      "type": "object",
+      "minProperties": 1
+    },
+    "source": { "description": "Where the facts come from.", "type": "string", "minLength": 1 }
+  }
+}

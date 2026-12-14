@@ -1,0 +1,74 @@
+{
+  "$schema": "../../../schema/device.schema.json",
+  "name": "Split Wireless",
+  "personality": "keyboard",
+  "schema": 1,
+  "sides": {
+    "left": {
+      "communication": {
+        "wireless": {
+          "protocols": [
+            "ble",
+            "esb"
+          ]
+        }
+      },
+      "controller": "nice_nano_v2",
+      "matrix": {
+        "cols": [
+          "D8",
+          "D9",
+          "D10",
+          "D16",
+          "D14",
+          "D15"
+        ],
+        "rows": [
+          "D4",
+          "D5",
+          "D6",
+          "D7"
+        ]
+      },
+      "parts": [
+        {
+          "part": "lipo-1s",
+          "pins": {
+            "adc": "D21"
+          }
+        }
+      ]
+    },
+    "right": {
+      "controller": "nice_nano_v2",
+      "matrix": {
+        "cols": [
+          "D8",
+          "D9",
+          "D10",
+          "D16",
+          "D14",
+          "D15"
+        ],
+        "rows": [
+          "D4",
+          "D5",
+          "D6",
+          "D7"
+        ]
+      },
+      "parts": [
+        {
+          "part": "lipo-1s",
+          "pins": {
+            "adc": "D21"
+          }
+        }
+      ]
+    }
+  },
+  "split": {
+    "link": "esb",
+    "main": "left"
+  }
+}

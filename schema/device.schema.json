@@ -1,0 +1,447 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Remappr/boards/schema/device.schema.json",
+  "title": "Remappr device",
+  "description": "devices/<maker>/<device>/device.json: what someone built. Standalone (no $ref imports), only author intent; defaults and controller facts are hydrated on load. Initial hand-written form (boards plan \u00a74.2); replaced by the client's zod export in step 6.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema",
+    "name",
+    "personality"
+  ],
+  "oneOf": [
+    {
+      "required": [
+        "controller"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "soc"
+            ]
+          },
+          {
+            "required": [
+              "target"
+            ]
+          },
+          {
+            "required": [
+              "boardRoot"
+            ]
+          },
+          {
+            "required": [
+              "sides"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "required": [
+        "soc",
+        "target"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "controller"
+            ]
+          },
+          {
+            "required": [
+              "sides"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "required": [
+        "sides"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "controller"
+            ]
+          },
+          {
+            "required": [
+              "soc"
+            ]
+          },
+          {
+            "required": [
+              "target"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema": {
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "personality": {
+      "enum": [
+        "keyboard",
+        "mouse",
+        "joystick",
+        "dongle"
+      ]
+    },
+    "controller": {
+      "$ref": "#/$defs/controllerRef"
+    },
+    "soc": {
+      "description": "Custom bare-MCU PCB: the SoC id (instead of `controller`).",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_]*$"
+    },
+    "target": {
+      "description": "Custom PCB: the Zephyr board target (its board files live under `boardRoot`).",
+      "type": "string",
+      "pattern": "^[a-z0-9_]+(/[a-z0-9_]+)*$"
+    },
+    "boardRoot": {
+      "description": "Custom PCB: folder, relative to the device, holding the Zephyr board.",
+      "$ref": "#/$defs/path"
+    },
+    "flashmap": {
+      "description": "A memory map: the name of one of the controller's maps, or a path relative to the device (custom PCB).",
+      "type": "string",
+      "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9_./-]+$"
+    },
+    "matrix": {
+      "$ref": "#/$defs/matrix"
+    },
+    "direct": {
+      "$ref": "#/$defs/direct"
+    },
+    "leds": {
+      "$ref": "#/$defs/leds"
+    },
+    "parts": {
+      "$ref": "#/$defs/parts"
+    },
+    "communication": {
+      "$ref": "#/$defs/communication"
+    },
+    "split": {
+      "description": "Two halves in one device: how they talk and which one is main.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "link",
+        "main"
+      ],
+      "properties": {
+        "link": {
+          "$ref": "#/$defs/transport"
+        },
+        "main": {
+          "enum": [
+            "left",
+            "right"
+          ]
+        },
+        "bus": {
+          "$ref": "#/$defs/label"
+        }
+      }
+    },
+    "sides": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "left",
+        "right"
+      ],
+      "properties": {
+        "left": {
+          "$ref": "#/$defs/side"
+        },
+        "right": {
+          "$ref": "#/$defs/side"
+        }
+      }
+    }
+  },
+  "dependentRequired": {
+    "split": [
+      "sides"
+    ],
+    "sides": [
+      "split"
+    ],
+    "boardRoot": [
+      "soc"
+    ]
+  },
+  "$defs": {
+    "pin": {
+      "description": "A pin label: a SoC pin (PA3, P0.13, GP4) or a controller header label (D4).",
+      "type": "string",
+      "minLength": 1
+    },
+    "label": {
+      "type": "string",
+      "pattern": "^[a-z_][a-z0-9_]*$"
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9_./-]+$"
+    },
+    "controllerRef": {
+      "description": "Catalog controller id, optionally `<source>:<id>`.",
+      "type": "string",
+      "pattern": "^([a-z0-9-]+:)?[a-z0-9][a-z0-9_]*$"
+    },
+    "transport": {
+      "description": "usart falls back to uart on chips without a USART; ble, i2c and spi are reserved for later.",
+      "enum": [
+        "esb",
+        "usart",
+        "uart",
+        "ble",
+        "i2c",
+        "spi"
+      ]
+    },
+    "matrix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rows",
+        "cols"
+      ],
+      "properties": {
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pin"
+          },
+          "minItems": 1
+        },
+        "cols": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pin"
+          },
+          "minItems": 1
+        },
+        "diodeDirection": {
+          "enum": [
+            "col2row",
+            "row2col"
+          ],
+          "default": "col2row"
+        }
+      }
+    },
+    "direct": {
+      "description": "Direct-wired switches, one pin each, to ground.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/pin"
+      },
+      "minItems": 1
+    },
+    "leds": {
+      "description": "An addressable LED chain.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "part",
+        "pin",
+        "count"
+      ],
+      "properties": {
+        "part": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "pin": {
+          "$ref": "#/$defs/pin"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "bus": {
+          "description": "SPI instance driving the chain; board-gen picks a free one when absent.",
+          "$ref": "#/$defs/label"
+        },
+        "colorOrder": {
+          "type": "string",
+          "pattern": "^[RGBW]{3,4}$"
+        }
+      }
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "part",
+          "pins"
+        ],
+        "properties": {
+          "part": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "id": {
+            "description": "Name when the device has more than one of the part.",
+            "$ref": "#/$defs/label"
+          },
+          "bus": {
+            "$ref": "#/$defs/label"
+          },
+          "pins": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/pin"
+            },
+            "minProperties": 1
+          },
+          "settings": {
+            "description": "Overrides of the part's defaults.",
+            "type": "object",
+            "minProperties": 1
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "communication": {
+      "description": "Links this device offers. Never lists peers: pairing and clustering happen at run time.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "nodeBus": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "role",
+            "transport",
+            "bus"
+          ],
+          "properties": {
+            "role": {
+              "enum": [
+                "main",
+                "follower"
+              ]
+            },
+            "transport": {
+              "$ref": "#/$defs/transport"
+            },
+            "bus": {
+              "$ref": "#/$defs/label"
+            }
+          }
+        },
+        "wireless": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "protocols"
+          ],
+          "properties": {
+            "role": {
+              "description": "receiver = a dongle that hosts other devices.",
+              "enum": [
+                "receiver"
+              ]
+            },
+            "protocols": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "esb",
+                  "ble"
+                ]
+              },
+              "uniqueItems": true,
+              "minItems": 1
+            },
+            "coproc": {
+              "description": "Companion radio MCU on the same board, over SPI. Board-gen emits a second (coproc) image.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "controller",
+                "bus",
+                "cs",
+                "irq"
+              ],
+              "properties": {
+                "controller": {
+                  "$ref": "#/$defs/controllerRef"
+                },
+                "bus": {
+                  "$ref": "#/$defs/label"
+                },
+                "cs": {
+                  "$ref": "#/$defs/pin"
+                },
+                "irq": {
+                  "$ref": "#/$defs/pin"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "side": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "controller"
+      ],
+      "properties": {
+        "controller": {
+          "$ref": "#/$defs/controllerRef"
+        },
+        "flashmap": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9_./-]+$"
+        },
+        "matrix": {
+          "$ref": "#/$defs/matrix"
+        },
+        "direct": {
+          "$ref": "#/$defs/direct"
+        },
+        "leds": {
+          "$ref": "#/$defs/leds"
+        },
+        "parts": {
+          "$ref": "#/$defs/parts"
+        },
+        "communication": {
+          "$ref": "#/$defs/communication"
+        }
+      }
+    }
+  }
+}

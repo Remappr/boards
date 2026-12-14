@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../schema/controller.schema.json",
+  "id": "nrf54l15dk",
+  "name": "Nordic nRF54L15 DK",
+  "schema": 1,
+  "soc": "nrf54l15",
+  "target": "nrf54l15dk/nrf54l15/cpuapp",
+  "url": "https://www.nordicsemi.com/Products/Development-hardware/nRF54L15-DK"
+}

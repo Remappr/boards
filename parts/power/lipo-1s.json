@@ -1,0 +1,74 @@
+{
+  "$schema": "../../schema/part.schema.json",
+  "bus": "adc",
+  "category": "power",
+  "compatible": "remappr,battery",
+  "defaults": {
+    "dividerFullOhms": 2,
+    "dividerOutputOhms": 1
+  },
+  "facts": {
+    "ocvCurve": [
+      [
+        4200,
+        100
+      ],
+      [
+        4100,
+        90
+      ],
+      [
+        4000,
+        80
+      ],
+      [
+        3920,
+        70
+      ],
+      [
+        3870,
+        60
+      ],
+      [
+        3820,
+        50
+      ],
+      [
+        3790,
+        40
+      ],
+      [
+        3770,
+        30
+      ],
+      [
+        3730,
+        20
+      ],
+      [
+        3680,
+        10
+      ],
+      [
+        3500,
+        5
+      ],
+      [
+        3300,
+        0
+      ]
+    ]
+  },
+  "id": "lipo-1s",
+  "name": "Single-cell Li-ion / Li-Po battery (3.0-4.2 V)",
+  "pins": {
+    "optional": [
+      "charging"
+    ],
+    "required": [
+      "adc"
+    ]
+  },
+  "schema": 1,
+  "source": "remappr-firmware lib/battery/battery.c default_curve; divider defaults from dts/bindings/remappr,battery.yaml (output-ohms 1, full-ohms 2)."
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "../../../schema/device.schema.json",
+  "controller": "nice_nano_v2",
+  "leds": {
+    "count": 6,
+    "part": "ws2812b",
+    "pin": "D9"
+  },
+  "matrix": {
+    "cols": [
+      "D6",
+      "D7",
+      "D8"
+    ],
+    "rows": [
+      "D4",
+      "D5"
+    ]
+  },
+  "name": "Minimal Macropad",
+  "parts": [
+    {
+      "part": "ec11",
+      "pins": {
+        "a": "D18",
+        "b": "D19",
+        "switch": "D20"
+      }
+    }
+  ],
+  "personality": "keyboard",
+  "schema": 1
+}

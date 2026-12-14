@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../schema/controller.schema.json",
+  "id": "nrf52840dk",
+  "name": "Nordic nRF52840 DK",
+  "reservedPins": [
+    {
+      "pin": "P0.00",
+      "use": "32.768 kHz crystal XL1"
+    },
+    {
+      "pin": "P0.01",
+      "use": "32.768 kHz crystal XL2"
+    },
+    {
+      "pin": "P0.06",
+      "use": "uart0 TX (J-Link VCOM)"
+    },
+    {
+      "pin": "P0.08",
+      "use": "uart0 RX (J-Link VCOM)"
+    },
+    {
+      "pin": "P0.13",
+      "use": "led0 (status LED)"
+    }
+  ],
+  "schema": 1,
+  "soc": "nrf52840",
+  "statusLeds": [
+    {
+      "function": "link",
+      "led": "led0"
+    }
+  ],
+  "target": "nrf52840dk/nrf52840",
+  "update": {
+    "flashmaps": {
+      "default": "flashmap/default.overlay",
+      "store": "flashmap/store.overlay"
+    }
+  },
+  "url": "https://www.nordicsemi.com/Products/Development-hardware/nRF52840-DK"
+}

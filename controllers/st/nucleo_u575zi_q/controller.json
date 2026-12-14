@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../schema/controller.schema.json",
+  "id": "nucleo_u575zi_q",
+  "name": "ST Nucleo-U575ZI-Q",
+  "reservedPins": [
+    {
+      "pin": "PA11",
+      "use": "USB D-"
+    },
+    {
+      "pin": "PA12",
+      "use": "USB D+"
+    },
+    {
+      "pin": "PA13",
+      "use": "SWDIO (ST-LINK)"
+    },
+    {
+      "pin": "PA14",
+      "use": "SWCLK (ST-LINK)"
+    },
+    {
+      "pin": "PB7",
+      "use": "blue_led_1 (status LED)"
+    },
+    {
+      "pin": "PC13",
+      "use": "user_button B1 (safe-boot)"
+    }
+  ],
+  "safeBoot": "user_button",
+  "schema": 1,
+  "soc": "stm32u575",
+  "statusLeds": [
+    {
+      "function": "link",
+      "led": "blue_led_1"
+    }
+  ],
+  "target": "nucleo_u575zi_q",
+  "update": {
+    "flashmaps": {
+      "default": "flashmap/default.overlay"
+    },
+    "retainedEntry": "fwu_retained"
+  },
+  "url": "https://www.st.com/en/evaluation-tools/nucleo-u575zi-q.html",
+  "watchdog": "iwdg"
+}

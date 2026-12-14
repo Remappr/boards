@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../schema/soc.schema.json",
+  "family": "nrf52",
+  "flashKiB": 1024,
+  "id": "nrf52840",
+  "name": "nRF52840",
+  "ramKiB": 256,
+  "schema": 1,
+  "usb": {
+    "controller": "usbd",
+    "endpoints": {
+      "in": 7,
+      "out": 7
+    },
+    "speed": "full"
+  }
+}

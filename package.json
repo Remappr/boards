@@ -1,0 +1,23 @@
+{
+  "name": "@remappr/boards",
+  "version": "0.1.0-alpha.0",
+  "private": false,
+  "description": "Remappr board catalog: SoCs, controllers, parts and devices as JSON, with JSON Schemas and board-gen output.",
+  "license": "(MIT AND Apache-2.0)",
+  "files": [
+    "socs/",
+    "controllers/",
+    "parts/",
+    "devices/",
+    "schema/",
+    "index.json",
+    "generated/"
+  ],
+  "exports": {
+    "./index.json": "./index.json",
+    "./*": "./*"
+  },
+  "scripts": {
+    "check": "tools/check all"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../schema/soc.schema.json",
+  "family": "nrf54l",
+  "flashKiB": 2036,
+  "id": "nrf54lm20",
+  "name": "nRF54LM20A",
+  "ramKiB": 511,
+  "schema": 1,
+  "usb": {
+    "controller": "usbhs",
+    "endpoints": {
+      "in": 15,
+      "out": 15
+    },
+    "speed": "high"
+  }
+}

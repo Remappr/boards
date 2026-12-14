@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../schema/controller.schema.json",
+  "id": "nrf52840dongle",
+  "name": "Nordic nRF52840 Dongle",
+  "reservedPins": [
+    {
+      "pin": "P0.06",
+      "use": "led0_green (link LED)"
+    },
+    {
+      "pin": "P0.08",
+      "use": "led1_red"
+    },
+    {
+      "pin": "P1.09",
+      "use": "led1_green (bonded LED)"
+    },
+    {
+      "pin": "P0.12",
+      "use": "led1_blue (pairing LED)"
+    },
+    {
+      "pin": "P0.19",
+      "use": "tied to RESET (bootloader entry)"
+    },
+    {
+      "pin": "P1.06",
+      "use": "button0 (SW1)"
+    }
+  ],
+  "schema": 1,
+  "soc": "nrf52840",
+  "statusLeds": [
+    {
+      "function": "link",
+      "led": "led0_green"
+    },
+    {
+      "function": "bonded",
+      "led": "led1_green"
+    },
+    {
+      "function": "pairing",
+      "led": "led1_blue"
+    }
+  ],
+  "target": "nrf52840dongle/nrf52840",
+  "update": {
+    "bootloader": "nordic-open-dfu",
+    "entryResetPin": "P0.19",
+    "flashmaps": {
+      "default": "flashmap/default.overlay"
+    }
+  },
+  "url": "https://www.nordicsemi.com/Products/Development-hardware/nRF52840-Dongle"
+}

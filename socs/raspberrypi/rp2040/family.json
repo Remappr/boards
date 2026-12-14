@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../schema/soc.schema.json",
+  "arch": "arm-cortex-m0plus",
+  "hasUsart": false,
+  "id": "rp2040",
+  "name": "RP2040",
+  "pinLabel": {
+    "dt": "&gpio0 {pin}",
+    "form": "GP4",
+    "maxPin": 29,
+    "pattern": "^GP(?<pin>[0-9]{1,2})$"
+  },
+  "schema": 1,
+  "vendor": "raspberrypi"
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "../../schema/part.schema.json",
+  "bus": "spi",
+  "category": "leds",
+  "compatible": "worldsemi,ws2812-spi",
+  "defaults": {
+    "colorOrder": "GRB"
+  },
+  "facts": {
+    "supplyV": 5,
+    "t0hNs": 400,
+    "t0hRangeNs": [
+      250,
+      550
+    ],
+    "t1hNs": 800,
+    "t1hRangeNs": [
+      650,
+      950
+    ]
+  },
+  "id": "ws2812b",
+  "name": "WorldSemi WS2812B addressable RGB LED",
+  "pins": {
+    "required": [
+      "data"
+    ]
+  },
+  "schema": 1,
+  "source": "Pulse targets and tolerances from the client's ws2812Frames (remapprClientFirmware src/config/compilers/remappr/boardHardware.ts); per-SoC SPI frames proven on hardware live in socs/*/family.json."
+}

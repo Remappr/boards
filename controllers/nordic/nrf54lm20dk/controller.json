@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../schema/controller.schema.json",
+  "id": "nrf54lm20dk",
+  "name": "Nordic nRF54LM20 DK",
+  "reservedPins": [
+    {
+      "pin": "P1.22",
+      "use": "led0 (status LED)"
+    }
+  ],
+  "schema": 1,
+  "soc": "nrf54lm20",
+  "statusLeds": [
+    {
+      "function": "link",
+      "led": "led0"
+    }
+  ],
+  "target": "nrf54lm20dk/nrf54lm20a/cpuapp",
+  "update": {
+    "flashmaps": {
+      "default": "flashmap/default.overlay"
+    }
+  },
+  "url": "https://www.nordicsemi.com/Products/Development-hardware/nRF54LM20-DK",
+  "watchdog": "wdt31"
+}

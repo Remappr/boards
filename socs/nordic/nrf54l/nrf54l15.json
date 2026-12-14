@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../schema/soc.schema.json",
+  "family": "nrf54l",
+  "flashKiB": 1524,
+  "id": "nrf54l15",
+  "name": "nRF54L15",
+  "ramKiB": 256,
+  "schema": 1
+}

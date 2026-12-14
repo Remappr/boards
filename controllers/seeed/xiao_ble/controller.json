@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../schema/controller.schema.json",
+  "footprint": {
+    "left": [
+      "D0",
+      "D1",
+      "D2",
+      "D3",
+      "D4",
+      "D5",
+      "D6"
+    ],
+    "right": [
+      "5V",
+      "GND",
+      "3V3",
+      "D10",
+      "D9",
+      "D8",
+      "D7"
+    ]
+  },
+  "id": "xiao_ble",
+  "name": "Seeed XIAO nRF52840 (BLE)",
+  "pins": {
+    "aliases": [
+      "P",
+      "D",
+      ""
+    ],
+    "connector": "&xiao_d",
+    "header": {
+      "0": "P0.02",
+      "1": "P0.03",
+      "10": "P1.15",
+      "2": "P0.28",
+      "3": "P0.29",
+      "4": "P0.04",
+      "5": "P0.05",
+      "6": "P1.11",
+      "7": "P1.12",
+      "8": "P1.13",
+      "9": "P1.14"
+    }
+  },
+  "schema": 1,
+  "soc": "nrf52840",
+  "target": "xiao_ble/nrf52840",
+  "url": "https://wiki.seeedstudio.com/XIAO_BLE/",
+  "zmk": {
+    "board": "seeeduino_xiao_ble"
+  }
+}

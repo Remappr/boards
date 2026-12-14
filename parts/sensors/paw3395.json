@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schema/part.schema.json",
+  "bus": "spi",
+  "category": "sensors",
+  "compatible": "pixart,paw3395",
+  "defaults": {
+    "cpi": 800
+  },
+  "facts": {
+    "cpiMax": 26000,
+    "cpiMin": 100,
+    "cpiStep": 50,
+    "motionActive": "low",
+    "spiMaxHz": 10000000,
+    "spiMode": 3
+  },
+  "id": "paw3395",
+  "name": "PixArt PAW3395 optical motion sensor",
+  "pins": {
+    "optional": [
+      "reset"
+    ],
+    "required": [
+      "cs",
+      "motion"
+    ]
+  },
+  "schema": 1,
+  "source": "PixArt PAW3395DM-T6QU datasheet v0.8 as summarized in remappr-firmware docs/paw3395-driver-plan.md §1; cpi default from the client golden pointer.json (native 800)."
+}

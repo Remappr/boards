@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../schema/soc.schema.json",
+  "family": "stm32u5",
+  "flashKiB": 2048,
+  "id": "stm32u575",
+  "name": "STM32U575",
+  "ramKiB": 784,
+  "schema": 1,
+  "usb": {
+    "controller": "usbotg_fs",
+    "endpoints": {
+      "in": 5,
+      "out": 5
+    },
+    "speed": "full"
+  }
+}

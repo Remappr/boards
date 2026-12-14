@@ -1,0 +1,8 @@
+# Remappr boards as a Zephyr module (west project `remappr_boards`).
+# generated/ holds board-gen output (shields); dts_root lets a build include a
+# controller's controller.dtsi or flash map by path.
+name: remappr_boards
+build:
+  settings:
+    board_root: generated
+    dts_root: .

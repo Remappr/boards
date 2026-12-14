@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""tools/explain <device.json>: one screen of what a minimal device JSON
+resolves to — controller and SoC, hydrated defaults, pin map, USB endpoint
+budget, update route and memory map, links, and the images it builds."""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _lib  # noqa: E402
+from _lib import ROOT, Catalog, load  # noqa: E402
+
+
+def row(k, v):
+    print(f"  {k:<12} {v}")
+
+
+def defaults(img, cat, schema_default):
+    """Values the canonical JSON leaves out and the build fills in."""
+    out = []
+    m = img.get("matrix")
+    if m and "diodeDirection" not in m:
+        out.append(f"matrix.diodeDirection = {schema_default} (schema)")
+    leds = img.get("leds")
+    if leds:
+        for k, v in cat.parts.get(leds["part"], {}).get("defaults", {}).items():
+            if k not in leds:
+                out.append(f"leds.{k} = {v} ({leds['part']})")
+    for p in img.get("parts", []):
+        for k, v in cat.parts.get(p["part"], {}).get("defaults", {}).items():
+            if k not in p.get("settings", {}):
+                out.append(f"{p.get('id', p['part'])}.{k} = {v} ({p['part']})")
+    return out
+
+
+def explain_image(view, img, doc, cat, slug, dev_id):
+    ctrl, soc = view["controller"], view["soc"]
+    node = view["node"]
+    if node != "main":
+        print(f"\n  -- {node} half" + (" (main)" if doc.get("split", {}).get("main") == node else ""))
+    if soc is None:
+        row("soc", "unresolved (see lint)")
+        return
+    if ctrl:
+        row("controller", f"{ctrl['id']} — {ctrl['name']}")
+        target = ctrl["target"]
+    else:
+        row("controller", f"custom PCB, board root {img.get('boardRoot', '-')}")
+        target = img["target"]
+    radio = "+".join(soc.get("radio", [])) or "none"
+    row("soc", f"{soc['id']} ({soc['familyName']}, {soc['arch']}) flash {soc['flashKiB']} KiB, RAM {soc['ramKiB']} KiB, radio {radio}, pins {soc['pinLabel']['form']}")
+    row("target", target)
+
+    sd = load(ROOT / "schema" / "device.schema.json")["$defs"]["matrix"]["properties"]["diodeDirection"]["default"]
+    d = defaults(img, cat, sd)
+    if ctrl:
+        if ctrl.get("_bootloaderFrom") == "soc":
+            d.append(f"update.bootloader = {ctrl['update']['bootloader']} (SoC ROM)")
+        for k in ("safeBoot", "watchdog"):
+            if ctrl.get(k):
+                d.append(f"{k} = {ctrl[k]} (controller)")
+        for s in ctrl.get("statusLeds", []):
+            d.append(f"status LED {s['led']} = {s['function']} (controller)")
+        if ctrl.get("usb"):
+            d.append(f"USB maximum speed = {ctrl['usb']['maximumSpeed']} (controller)")
+    if img.get("leds") and soc.get("ws2812"):
+        w = soc["ws2812"]
+        d.append(f"WS2812 SPI {w['spiHz'] // 1000} kHz, one {w['oneFrame']} zero {w['zeroFrame']} ({soc['family']})")
+    print("  defaults")
+    for x in d or ["(none)"]:
+        print(f"    {x}")
+
+    print("  pins")
+    if view["pins"]:
+        print(f"    {'label':<7} {'soc pin':<8} {'devicetree':<18} use")
+        for label, sp, dt, use in view["pins"]:
+            print(f"    {label:<7} {sp:<8} {dt:<18} {use}")
+    else:
+        print("    (none)")
+
+    usb = view.get("usb")
+    if usb:
+        keep, dropped, have = usb
+        u = soc["usb"]
+        spd = (ctrl or {}).get("usb", {}).get("maximumSpeed", u["speed"])
+        msg = f"{spd} speed, {have} IN / {u['endpoints']['out']} OUT usable (excl. EP0); {doc['personality']} uses {len(keep)} IN: {', '.join(keep)}"
+        if dropped:
+            msg += f"; dropped: {', '.join(dropped)}"
+        row("usb", msg)
+    else:
+        row("usb", "no USB device port")
+
+    upd = ctrl.get("update", {}) if ctrl else {}
+    route = upd.get("bootloader") or (f"{soc['romBootloader']} (SoC ROM)" if not ctrl and soc.get("romBootloader") else "none")
+    bits = [f"route {route}"]
+    if upd.get("entryResetPin"):
+        bits.append(f"entry via reset pin {upd['entryResetPin']}")
+    if upd.get("retainedEntry"):
+        bits.append(f"entry via retained RAM {upd['retainedEntry']}")
+    if upd.get("confirmChecks"):
+        bits.append(f"confirm-checks {','.join(upd['confirmChecks'])}")
+    if upd.get("mcuboot") is False:
+        bits.append("MCUboot off (bootloader stays first)")
+    row("update", "; ".join(bits))
+    fm = view.get("flashmap")
+    row("flashmap", f"{fm[0]} -> {_lib.rel(fm[1])}" if fm else "none: stock board map, config store off")
+
+    comm = img.get("communication", {})
+    links = []
+    if comm.get("nodeBus"):
+        nb = comm["nodeBus"]
+        t = nb["transport"]
+        if t == "usart" and not soc.get("hasUsart"):
+            t = "uart (usart fallback)"
+        links.append(f"node bus {nb['role']} over {t} {nb['bus']}")
+    if comm.get("wireless"):
+        w = comm["wireless"]
+        s = f"wireless {'+'.join(w['protocols'])}" + (f" as {w['role']}" if w.get("role") else "")
+        if w.get("coproc"):
+            s += f" via coproc {w['coproc']['controller']} on {w['coproc']['bus']}"
+        links.append(s)
+    if doc.get("split") and node != "main":
+        sp = doc["split"]
+        links.append(f"split link {sp['link']}" + (f" on {sp['bus']}" if sp.get("bus") else ""))
+    row("links", "; ".join(links) or "none (USB only)")
+
+    images = [("main" if node == "main" else node, target, slug if node == "main" else f"{slug}_{node}")]
+    if comm.get("wireless", {}).get("coproc"):
+        cc = cat.controller(comm["wireless"]["coproc"]["controller"])
+        images.append(("coproc", cc["target"] if cc else "?", f"{slug}_coproc"))
+    for name, tgt, shield in images:
+        hw = dev_id if name == "main" else f"{dev_id}/{name}"
+        row("image", f"{name}: board {tgt}, shield {shield}, hw_id {hw} (0xA1, planned)")
+
+
+def main():
+    if len(sys.argv) != 2 or sys.argv[1] in ("-h", "--help"):
+        print(__doc__.strip())
+        return 0 if len(sys.argv) == 2 else 2
+    path = Path(sys.argv[1]).resolve()
+    if not path.is_file():
+        print(f"no such file: {sys.argv[1]}")
+        return 2
+    doc = load(path)
+    cat = Catalog()
+    try:
+        dev_id = path.parent.relative_to(ROOT / "devices").as_posix()
+    except ValueError:
+        dev_id = path.parent.name
+    slug = dev_id.strip("_").replace("/", "_").replace("-", "_").lstrip("_")
+    rep, views = _lib.lint_device(path, doc, cat)
+    print(f"{doc['name']}  ({dev_id}, {doc['personality']})")
+    imgs = dict(_lib.device_images(doc))
+    for v in views:
+        explain_image(v, imgs[v["node"]], doc, cat, slug, dev_id)
+    print("  lint", end="")
+    msgs = [("error", m) for m in rep.errors] + [("warning", m) for m in rep.warnings] + [("note", m) for m in rep.info]
+    print(" ok" if not msgs else "")
+    for k, m in msgs:
+        print(f"    {k}: {m}")
+    return 1 if rep.errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

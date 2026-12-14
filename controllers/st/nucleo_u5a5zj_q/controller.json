@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../schema/controller.schema.json",
+  "id": "nucleo_u5a5zj_q",
+  "name": "ST Nucleo-U5A5ZJ-Q",
+  "reservedPins": [
+    {
+      "pin": "PA11",
+      "use": "USB D-"
+    },
+    {
+      "pin": "PA12",
+      "use": "USB D+"
+    },
+    {
+      "pin": "PA13",
+      "use": "SWDIO (ST-LINK)"
+    },
+    {
+      "pin": "PA14",
+      "use": "SWCLK (ST-LINK)"
+    },
+    {
+      "pin": "PB7",
+      "use": "blue_led_1 (status LED)"
+    },
+    {
+      "pin": "PC13",
+      "use": "user_button B1 (safe-boot)"
+    }
+  ],
+  "safeBoot": "user_button",
+  "schema": 1,
+  "soc": "stm32u5a5",
+  "statusLeds": [
+    {
+      "function": "link",
+      "led": "blue_led_1"
+    }
+  ],
+  "target": "nucleo_u5a5zj_q",
+  "update": {
+    "confirmChecks": [
+      "usb"
+    ],
+    "flashmaps": {
+      "default": "flashmap/default.overlay"
+    },
+    "retainedEntry": "fwu_retained"
+  },
+  "url": "https://www.st.com/en/evaluation-tools/nucleo-u5a5zj-q.html",
+  "usb": {
+    "maximumSpeed": "full"
+  },
+  "watchdog": "iwdg"
+}

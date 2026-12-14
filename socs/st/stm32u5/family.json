@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../schema/soc.schema.json",
+  "arch": "arm-cortex-m33",
+  "hasUsart": true,
+  "id": "stm32u5",
+  "name": "STM32U5",
+  "pinLabel": {
+    "dt": "&gpio{port:lower} {pin}",
+    "form": "PA3",
+    "maxPin": 15,
+    "pattern": "^P(?<port>[A-K])(?<pin>[0-9]{1,2})$"
+  },
+  "romBootloader": "st-rom-stm32u5",
+  "schema": 1,
+  "vendor": "st",
+  "ws2812": {
+    "oneFrame": "0x78",
+    "spiHz": 5000000,
+    "zeroFrame": "0x60"
+  }
+}
