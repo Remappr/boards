@@ -1,14 +1,16 @@
 /*
  * Remappr flash map, nRF52840 Dongle (the stick: 1 MiB, 4 KiB pages), for the
- * dongle preset (firmware update plan, phase 4, D2). MCUboot sits behind the
- * factory Nordic MBR and Open Bootloader, which stay as recovery (the
- * `nordic-dfu` route). Config input, not firmware:
+ * dongle preset (firmware update plan, phase 4, D2). The stick builds without
+ * MCUboot (controller.json `update.mcuboot: false`): the factory Open
+ * Bootloader CRC-checks the app it installed on every reset, and an MCUboot
+ * swap rewrites it, which left the stick in the Nordic DFU. The app links from
+ * 0x1000 and updates over `nordic-dfu`. Config input, not firmware:
  * a build passes it as REMAPPR_FLASHMAP, and sysbuild applies it to the app and
  * to MCUboot, so the two cannot disagree.
  *
  *   0x00000  (Nordic MBR, 4 KiB, not a partition here)
- *   0x01000  boot_partition   60 KiB  MCUboot (unused when SB_CONFIG_REMAPPR_MCUBOOT=n:
- *                                     the app then links from 0x1000)
+ *   0x01000  boot_partition   60 KiB  MCUboot when built with it; without (the
+ *                                     stick's default) the app links from 0x1000
  *   0x10000  slot0_partition 224 KiB  running image
  *   0x48000  slot1_partition 224 KiB  update image
  *   0x80000  storage_partition 8 KiB  settings (bonds)
