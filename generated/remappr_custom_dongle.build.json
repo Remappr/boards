@@ -9,7 +9,9 @@
       "shield": "remappr_custom_dongle",
       "snippets": [],
       "extraConf": [],
-      "sysbuild": {},
+      "sysbuild": {
+        "REMAPPR_MCUBOOT": "n"
+      },
       "flashmap": "flashmap/nrf52840dongle.overlay"
     }
   ]

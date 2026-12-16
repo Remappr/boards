@@ -50,7 +50,8 @@
     "entryResetPin": "P0.19",
     "flashmaps": {
       "default": "flashmap/default.overlay"
-    }
+    },
+    "mcuboot": false
   },
   "url": "https://www.nordicsemi.com/Products/Development-hardware/nRF52840-Dongle"
 }
