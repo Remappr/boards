@@ -1,6 +1,50 @@
 {
   "board": {
     "controller": "nrf52840dk",
+    "inputLayout": {
+      "controls": [
+        {
+          "class": "button",
+          "h": 4.1,
+          "label": "Left button",
+          "position": 0,
+          "shape": "mouse-left",
+          "w": 2.6,
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "class": "button",
+          "h": 4.1,
+          "label": "Right button",
+          "position": 1,
+          "shape": "mouse-right",
+          "w": 2.6,
+          "x": 2.75,
+          "y": 0.0
+        },
+        {
+          "class": "wheel",
+          "h": 1.9,
+          "label": "Scroll wheel",
+          "position": 2,
+          "shape": "wheel",
+          "w": 0.75,
+          "x": 2.3,
+          "y": 0.7
+        },
+        {
+          "class": "sensor",
+          "h": 1.4,
+          "label": "Sensor",
+          "shape": "sensor",
+          "w": 1.4,
+          "x": 1.98,
+          "y": 7.6
+        }
+      ],
+      "form": "mouse"
+    },
     "sensor": {
       "bus": "arduino_spi",
       "cpi": {

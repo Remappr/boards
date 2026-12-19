@@ -16,6 +16,7 @@
 #include <remappr/keymap-tokens.dtsi>
 #include <remappr/behavior-tokens.dtsi>
 #include <dt-bindings/remappr/sensor.h>
+#include <dt-bindings/remappr/input_layout.h>
 
 &arduino_spi {
 	status = "okay";
@@ -55,10 +56,44 @@
 };
 
 / {
+	input_layout {
+		compatible = "remappr,input-layout";
+		form = <INPUT_FORM_MOUSE>;
+		input_0 {
+			class = <INPUT_CLASS_BUTTON>;
+			shape = <INPUT_SHAPE_MOUSE_LEFT>;
+			rect = <0 0 260 410>;
+			position = <0>;
+			label = "Left button";
+		};
+		input_1 {
+			class = <INPUT_CLASS_BUTTON>;
+			shape = <INPUT_SHAPE_MOUSE_RIGHT>;
+			rect = <275 0 260 410>;
+			position = <1>;
+			label = "Right button";
+		};
+		input_2 {
+			class = <INPUT_CLASS_WHEEL>;
+			shape = <INPUT_SHAPE_WHEEL>;
+			rect = <230 70 75 190>;
+			position = <2>;
+			label = "Scroll wheel";
+		};
+		input_3 {
+			class = <INPUT_CLASS_SENSOR>;
+			shape = <INPUT_SHAPE_SENSOR>;
+			rect = <198 760 140 140>;
+			label = "Sensor";
+		};
+	};
+};
+
+/ {
 	build-identity {
 		compatible = "remappr,build-identity";
-		hw-hash = [d0 f9 21 42 49 c2 6a 2f 4a b9 ab 27 19 d7 e6 e7
-			   fd ec fc 75 3c ea ef f5 d4 11 59 a7 fb f9 2a 83];
+		hw-hash = [c0 d3 93 79 bb 59 00 36 98 9b 20 be a5 44 d3 1a
+			   b1 71 38 52 e0 0d e2 0e e2 4b 63 31 48 a5 21 77];
 		source = "official";
 	};
 };
