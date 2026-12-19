@@ -67,5 +67,12 @@
   "node": {
     "personality": "keyboard"
   },
-  "schemaVersion": 1
+  "schemaVersion": 1,
+  "communication": {
+    "wireless": {
+      "protocols": [
+        "esb"
+      ]
+    }
+  }
 }
