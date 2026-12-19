@@ -150,7 +150,7 @@
       "path": "devices/remappr/proto-matrix-nrf52840dk",
       "personality": "keyboard",
       "shield": "remappr_proto_matrix_nrf52840dk",
-      "updatedAt": "2026-12-19T12:19:42Z"
+      "updatedAt": "2026-12-14T17:23:11Z"
     },
     {
       "controller": "nrf54lm20dk",
@@ -177,7 +177,7 @@
       "path": "devices/remappr/radio-nrf",
       "personality": "keyboard",
       "shield": "remappr_radio_nrf",
-      "updatedAt": "2026-12-19T12:19:42Z"
+      "updatedAt": "2026-12-19T13:16:13Z"
     },
     {
       "controller": "nucleo_u5a5zj_q",
@@ -195,7 +195,7 @@
       "path": "devices/remappr/tkl87",
       "personality": "keyboard",
       "shield": "remappr_tkl87",
-      "updatedAt": "2026-12-19T12:19:42Z"
+      "updatedAt": "2026-12-14T17:23:11Z"
     },
     {
       "controller": "nucleo_u5a5zj_q",
