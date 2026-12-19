@@ -141,7 +141,7 @@
       "path": "devices/remappr/pointer",
       "personality": "mouse",
       "shield": "remappr_pointer",
-      "updatedAt": "2026-12-14T17:23:11Z"
+      "updatedAt": "2026-12-19T15:17:22Z"
     },
     {
       "controller": "nrf52840dk",
