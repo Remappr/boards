@@ -177,7 +177,7 @@
       "path": "devices/remappr/radio-nrf",
       "personality": "keyboard",
       "shield": "remappr_radio_nrf",
-      "updatedAt": "2026-12-19T13:16:13Z"
+      "updatedAt": "2026-12-19T13:16:25Z"
     },
     {
       "controller": "nucleo_u5a5zj_q",
