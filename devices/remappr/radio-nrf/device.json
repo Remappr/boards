@@ -28,6 +28,13 @@
       ]
     }
   },
+  "communication": {
+    "wireless": {
+      "protocols": [
+        "esb"
+      ]
+    }
+  },
   "keyboard": {
     "id": "remappr_radio_nrf",
     "keys": [

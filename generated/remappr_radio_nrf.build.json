@@ -7,7 +7,9 @@
       "board": "nrf52840dk/nrf52840",
       "preset": "keyboard",
       "shield": "remappr_radio_nrf",
-      "snippets": [],
+      "snippets": [
+        "remappr-radio-local"
+      ],
       "extraConf": [],
       "sysbuild": {
         "REMAPPR_MCUBOOT": "n"
