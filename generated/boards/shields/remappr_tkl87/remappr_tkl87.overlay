@@ -132,18 +132,10 @@
 };
 
 / {
-	link_status_0 {
-		compatible = "remappr,status-led";
-		led = <&led0>;
-		function = "link";
-	};
-};
-
-/ {
 	build-identity {
 		compatible = "remappr,build-identity";
-		hw-hash = [3b bd 7a a7 4f cd 0a 8d 67 c1 e5 ad f7 36 7e 4d
-			   27 8e db 1c 6c 67 00 0c e3 60 9a 83 58 c8 48 c2];
+		hw-hash = [05 59 64 ac 50 40 4a c5 0f 44 0e 07 b2 57 d9 3d
+			   14 66 91 b0 86 e9 90 88 58 70 3c 86 a3 73 94 a8];
 		source = "official";
 	};
 };

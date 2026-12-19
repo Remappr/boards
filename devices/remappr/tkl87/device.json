@@ -1,5 +1,8 @@
 {
   "board": {
+    "allowReservedPins": [
+      "P0.13"
+    ],
     "controller": "nrf52840dk",
     "matrix": {
       "cols": [
@@ -41,6 +44,7 @@
         "use": "console UART RX"
       }
     ],
+    "statusLeds": [],
     "storage": "nvs"
   },
   "keyboard": {
