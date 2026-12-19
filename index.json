@@ -23,7 +23,7 @@
       "path": "controllers/nordic/nrf52840dongle",
       "soc": "nrf52840",
       "target": "nrf52840dongle/nrf52840",
-      "updatedAt": "2026-12-14T16:47:50Z"
+      "updatedAt": "2026-12-16T09:32:17Z"
     },
     {
       "id": "nrf54l15dk",
@@ -150,7 +150,7 @@
       "path": "devices/remappr/proto-matrix-nrf52840dk",
       "personality": "keyboard",
       "shield": "remappr_proto_matrix_nrf52840dk",
-      "updatedAt": "2026-12-14T17:23:11Z"
+      "updatedAt": "2026-12-19T11:16:59Z"
     },
     {
       "controller": "nrf54lm20dk",
@@ -177,7 +177,7 @@
       "path": "devices/remappr/radio-nrf",
       "personality": "keyboard",
       "shield": "remappr_radio_nrf",
-      "updatedAt": "2026-12-14T17:23:11Z"
+      "updatedAt": "2026-12-19T11:16:59Z"
     },
     {
       "controller": "nucleo_u5a5zj_q",
@@ -195,7 +195,7 @@
       "path": "devices/remappr/tkl87",
       "personality": "keyboard",
       "shield": "remappr_tkl87",
-      "updatedAt": "2026-12-14T17:23:11Z"
+      "updatedAt": "2026-12-19T11:16:59Z"
     },
     {
       "controller": "nucleo_u5a5zj_q",
