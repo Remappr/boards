@@ -26,6 +26,10 @@
         34,
         58
       ]
+    },
+    "update": {
+      "flashmap": "store",
+      "mcuboot": false
     }
   },
   "keyboard": {
