@@ -41,11 +41,7 @@
         "use": "console UART RX"
       }
     ],
-    "storage": "nvs",
-    "update": {
-      "flashmap": "store",
-      "mcuboot": false
-    }
+    "storage": "nvs"
   },
   "keyboard": {
     "hardware": {

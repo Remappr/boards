@@ -15,10 +15,6 @@
         "&gpio1 8 GPIO_ACTIVE_LOW",
         "&gpio0 3 GPIO_ACTIVE_LOW"
       ]
-    },
-    "update": {
-      "flashmap": "store",
-      "mcuboot": false
     }
   },
   "keyboard": {

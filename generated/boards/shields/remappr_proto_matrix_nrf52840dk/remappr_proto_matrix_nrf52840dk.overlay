@@ -80,8 +80,8 @@
 / {
 	build-identity {
 		compatible = "remappr,build-identity";
-		hw-hash = [4b d5 f2 e3 30 72 5e 51 a4 9c b1 72 e0 fb 30 e7
-			   8e 3d 0c a4 7d 46 b4 24 dc a9 5b c2 5c a3 c9 d7];
+		hw-hash = [7b ba 51 d9 d7 53 70 4e c4 c2 3e 24 19 8c 09 d4
+			   7a 10 9b 9e 6f ef ea 1f 6d b7 b7 ab 52 46 29 53];
 		source = "official";
 	};
 };
