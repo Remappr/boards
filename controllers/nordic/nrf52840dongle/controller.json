@@ -49,7 +49,8 @@
     "bootloader": "nordic-open-dfu",
     "entryResetPin": "P0.19",
     "flashmaps": {
-      "default": "flashmap/default.overlay"
+      "default": "flashmap/default.overlay",
+      "store": "flashmap/store.overlay"
     },
     "mcuboot": false
   },

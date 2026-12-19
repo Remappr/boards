@@ -9,8 +9,10 @@
       "shield": "remappr_proto_matrix_nrf52840dk",
       "snippets": [],
       "extraConf": [],
-      "sysbuild": {},
-      "flashmap": "flashmap/nrf52840dk.overlay"
+      "sysbuild": {
+        "REMAPPR_MCUBOOT": "n"
+      },
+      "flashmap": "flashmap/nrf52840dk_store.overlay"
     }
   ]
 }

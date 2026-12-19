@@ -34,6 +34,9 @@
   ],
   "target": "nrf52840dk/nrf52840",
   "update": {
+    "flashmapMcuboot": {
+      "store": false
+    },
     "flashmaps": {
       "default": "flashmap/default.overlay",
       "store": "flashmap/store.overlay"

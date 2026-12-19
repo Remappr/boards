@@ -12,7 +12,7 @@
       "sysbuild": {
         "REMAPPR_MCUBOOT": "n"
       },
-      "flashmap": "flashmap/nrf52840dongle.overlay"
+      "flashmap": "flashmap/nrf52840dongle_store.overlay"
     }
   ]
 }

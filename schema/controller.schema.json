@@ -280,6 +280,17 @@
             "$ref": "#/$defs/path"
           },
           "minProperties": 1
+        },
+        "flashmapMcuboot": {
+          "description": "Per memory map: whether the build has MCUboot with that map (a map without MCUboot slots says false). Unset: `mcuboot` above.",
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+          },
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "minProperties": 1
         }
       },
       "minProperties": 1
